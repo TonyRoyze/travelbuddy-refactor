@@ -206,59 +206,70 @@ export function AccountPage({
   );
 
   if (completed) {
+    const canOpenBuddyVerification =
+      existingBuddy || (!underReview && !needsReapplication);
+    const hasBanners =
+      underReview ||
+      needsReapplication ||
+      (existingBuddy && !!details && details.expiringDocs.length > 0) ||
+      !!application.error ||
+      !!appeal.error;
+
     return (
       <>
-        <div className="mx-auto mb-6 flex max-w-6xl flex-col gap-4">
-          {(existingBuddy || (!underReview && !needsReapplication)) && (
-            <div className="flex justify-end">
-              <Button variant="outline" onClick={openSignup}>
-                {existingBuddy
-                  ? "Buddy verification"
-                  : "Apply to become a Buddy"}
-              </Button>
-            </div>
-          )}
-          {(underReview || needsReapplication) && (
-            <Alert variant={status === "rejected" ? "destructive" : "default"}>
-              <AlertTitle>{heading}</AlertTitle>
-              <AlertDescription>{statusMessage}</AlertDescription>
-              <div className="mt-2 flex flex-wrap gap-2">{statusActions}</div>
-            </Alert>
-          )}
-          {existingBuddy && details && details.expiringDocs.length > 0 && (
-            <Alert className="border-amber-500/40">
-              <AlertTitle>Documents need renewal</AlertTitle>
-              <AlertDescription>
-                <ul className="list-disc pl-5">
-                  {details.expiringDocs.map(
-                    ({ kind, expiresAt, daysRemaining, stage }) => (
-                      <li key={kind}>
-                        {documentLabels[kind]}{" "}
-                        {stage === "expired"
-                          ? `expired on ${expiresAt}`
-                          : `expires on ${expiresAt} (${daysRemaining} days left)`}
-                      </li>
-                    ),
+        {hasBanners && (
+          <div className="mx-auto mb-6 flex max-w-6xl flex-col gap-4">
+            {(underReview || needsReapplication) && (
+              <Alert
+                variant={status === "rejected" ? "destructive" : "default"}
+              >
+                <AlertTitle>{heading}</AlertTitle>
+                <AlertDescription>{statusMessage}</AlertDescription>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {statusActions}
+                </div>
+              </Alert>
+            )}
+            {existingBuddy && details && details.expiringDocs.length > 0 && (
+              <Alert className="border-amber-500/40">
+                <AlertTitle>Documents need renewal</AlertTitle>
+                <AlertDescription>
+                  <ul className="list-disc pl-5">
+                    {details.expiringDocs.map(
+                      ({ kind, expiresAt, daysRemaining, stage }) => (
+                        <li key={kind}>
+                          {documentLabels[kind]}{" "}
+                          {stage === "expired"
+                            ? `expired on ${expiresAt}`
+                            : `expires on ${expiresAt} (${daysRemaining} days left)`}
+                        </li>
+                      ),
+                    )}
+                  </ul>
+                  {details.transportEligible === false && (
+                    <p>
+                      Verified transport status is paused until your renewed
+                      vehicle documents are verified.
+                    </p>
                   )}
-                </ul>
-                {details.transportEligible === false && (
-                  <p>
-                    Verified transport status is paused until your renewed
-                    vehicle documents are verified.
-                  </p>
-                )}
-              </AlertDescription>
-              <div className="mt-2">
-                <Button variant="outline" size="sm" onClick={openSignup}>
-                  Renew documents
-                </Button>
-              </div>
-            </Alert>
-          )}
-          {application.error && <Problem error={application.error} />}
-          {appeal.error && <Problem error={appeal.error} />}
-        </div>
-        <AccountOverview account={a} />
+                </AlertDescription>
+                <div className="mt-2">
+                  <Button variant="outline" size="sm" onClick={openSignup}>
+                    Renew documents
+                  </Button>
+                </div>
+              </Alert>
+            )}
+            {application.error && <Problem error={application.error} />}
+            {appeal.error && <Problem error={appeal.error} />}
+          </div>
+        )}
+        <AccountOverview
+          account={a}
+          onOpenBuddyVerification={
+            canOpenBuddyVerification ? openSignup : undefined
+          }
+        />
       </>
     );
   }

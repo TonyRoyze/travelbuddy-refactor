@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
+  BadgeCheck,
   CalendarDays,
   Settings,
   MessageCircle,
@@ -56,94 +57,158 @@ export function SignOutButton() {
     </div>
   );
 }
-export function AccountOverview({ account: a }: { account: Account }) {
+export function AccountOverview({
+  account: a,
+  onOpenBuddyVerification,
+}: {
+  account: Account;
+  onOpenBuddyVerification?: () => void;
+}) {
   const buddy = a.roles.some((role) => role === "provider" || role === "guide");
-  const travellerLinks = [
+  type AccountLinkItem = {
+    kind: "link";
+    to:
+      | "/bookings"
+      | "/cart"
+      | "/inbox"
+      | "/account/reviews"
+      | "/account/settings"
+      | "/account/security"
+      | "/account/dashboard"
+      | "/account/packages"
+      | "/account/profile"
+      | "/admin/verifications";
+    icon: typeof ShieldCheck;
+    label: string;
+    description: string;
+  };
+  type AccountActionItem = {
+    kind: "action";
+    key: string;
+    icon: typeof ShieldCheck;
+    label: string;
+    description: string;
+    onClick: () => void;
+  };
+  type AccountMenuItem = AccountLinkItem | AccountActionItem;
+
+  const travellerLinks: AccountLinkItem[] = [
     {
-      to: "/bookings" as const,
+      kind: "link",
+      to: "/bookings",
       icon: CalendarDays,
       label: "Your bookings",
       description: "Your upcoming discoveries and past experiences",
     },
     {
-      to: "/cart" as const,
+      kind: "link",
+      to: "/cart",
       icon: ShoppingBag,
       label: "Your cart",
       description: "Review the experiences you’re planning",
     },
     {
-      to: "/inbox" as const,
+      kind: "link",
+      to: "/inbox",
       icon: MessageCircle,
       label: "Your inbox",
       description: "Conversations with local hosts and travelers",
     },
     {
-      to: "/account/reviews" as const,
+      kind: "link",
+      to: "/account/reviews",
       icon: Star,
       label: "Your reviews",
       description: "Review completed experiences and see your feedback",
     },
     {
-      to: "/account/settings" as const,
+      kind: "link",
+      to: "/account/settings",
       icon: Settings,
       label: "Account settings",
       description: "Edit your profile, photo and display preferences",
     },
     {
-      to: "/account/security" as const,
+      kind: "link",
+      to: "/account/security",
       icon: ShieldCheck,
       label: "Account access",
       description: "Your sign-in and password options",
     },
   ];
   const admin = a.roles.includes("admin");
-  const accountLinks = buddy
+  const accountLinks: AccountLinkItem[] = buddy
     ? [
         {
-          to: "/account/dashboard" as const,
+          kind: "link",
+          to: "/account/dashboard",
           icon: CalendarDays,
           label: "Bookings & conversations",
           description: "Guest reservations, arrivals and your traveler inbox",
         },
         {
-          to: "/account/packages" as const,
+          kind: "link",
+          to: "/account/packages",
           icon: Package,
           label: "My packages",
           description:
             "Create experiences, manage drafts, schedules and reserved places",
         },
         {
-          to: "/account/profile" as const,
+          kind: "link",
+          to: "/account/profile",
           icon: UserRound,
           label: "Buddy profile",
           description:
             "Your public introduction, photo, local knowledge and video clips",
         },
         {
-          to: "/inbox" as const,
+          kind: "link",
+          to: "/inbox",
           icon: MessageCircle,
           label: "Traveller conversations",
           description: "Answer questions and plan experiences with your guests",
         },
         {
-          to: "/account/security" as const,
+          kind: "link",
+          to: "/account/security",
           icon: ShieldCheck,
           label: "Account access",
           description: "Your sign-in and password options",
         },
       ]
     : travellerLinks;
-  const links = admin
+  const verificationItem: AccountActionItem | null = onOpenBuddyVerification
+    ? {
+        kind: "action",
+        key: "buddy-verification",
+        icon: BadgeCheck,
+        label: buddy ? "Buddy verification" : "Apply to become a Buddy",
+        description: buddy
+          ? "Submit or update your identity, guide, or vehicle documents"
+          : "Verify your identity to host local experiences",
+        onClick: onOpenBuddyVerification,
+      }
+    : null;
+  const accountItems: AccountMenuItem[] = verificationItem
+    ? [
+        ...accountLinks.slice(0, -1),
+        verificationItem,
+        ...accountLinks.slice(-1),
+      ]
+    : accountLinks;
+  const links: AccountMenuItem[] = admin
     ? [
         {
-          to: "/admin/verifications" as const,
+          kind: "link",
+          to: "/admin/verifications",
           icon: ShieldCheck,
           label: "Buddy verifications",
           description: "Review identity and credential applications",
         },
-        ...accountLinks,
+        ...accountItems,
       ]
-    : accountLinks;
+    : accountItems;
 
   return (
     <section className="account-workspace mx-auto flex max-w-6xl flex-col gap-8">
@@ -213,24 +278,41 @@ export function AccountOverview({ account: a }: { account: Account }) {
         </Card>
         <div className="flex flex-col gap-6">
           <div className="divide-y rounded-xl border bg-card">
-            {links.map(({ to, icon: Icon, label, description }) => (
-              <Link
-                key={to}
-                to={to}
-                className="flex min-h-24 items-center gap-4 p-5 transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
-              >
-                <span className="rounded-lg bg-secondary p-3 text-primary">
-                  <Icon className="size-5" />
-                </span>
-                <span className="flex flex-1 flex-col gap-1">
-                  <strong>{label}</strong>
-                  <span className="text-sm text-muted-foreground">
-                    {description}
+            {links.map((item) => {
+              const Icon = item.icon;
+              const content = (
+                <>
+                  <span className="rounded-lg bg-secondary p-3 text-primary">
+                    <Icon className="size-5" aria-hidden="true" />
                   </span>
-                </span>
-                <ChevronRight className="size-5 shrink-0" />
-              </Link>
-            ))}
+                  <span className="flex flex-1 flex-col gap-1">
+                    <strong>{item.label}</strong>
+                    <span className="text-sm text-muted-foreground">
+                      {item.description}
+                    </span>
+                  </span>
+                  <ChevronRight className="size-5 shrink-0" aria-hidden="true" />
+                </>
+              );
+              return item.kind === "link" ? (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className="flex min-h-24 items-center gap-4 p-5 transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  {content}
+                </Link>
+              ) : (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={item.onClick}
+                  className="flex min-h-24 w-full cursor-pointer items-center gap-4 p-5 text-left transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  {content}
+                </button>
+              );
+            })}
           </div>
           {buddy && (
             <Card>
