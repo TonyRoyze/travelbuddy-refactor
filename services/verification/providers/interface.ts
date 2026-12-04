@@ -1,5 +1,5 @@
 import type { DocumentSlot, LivenessStatus, ProviderMode } from "../types";
-import type { DocumentExtraction } from "./vision-ai";
+import type { DocumentExtraction } from "./ocr";
 
 export interface LivenessSession {
   sessionId: string;
@@ -20,7 +20,7 @@ export interface LivenessResult {
 export interface IdentityVerificationProvider {
   readonly mode: ProviderMode;
   readonly livenessConfigured: boolean;
-  readonly visionConfigured: boolean;
+  readonly ocrConfigured: boolean;
   createLivenessSession(accountId: string): Promise<LivenessSession | null>;
   getLivenessResult(
     sessionId: string,

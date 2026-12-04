@@ -134,6 +134,8 @@ spec:
               value: https://REPLACE_WITH_APP_HOSTNAME
             - name: VERIFICATION_MODE
               value: auto
+            - name: VERIFICATION_OCR_ENABLED
+              value: "true"
             - name: VERIFICATION_HMAC_PEPPER
               valueFrom:
                 secretKeyRef:
@@ -151,24 +153,6 @@ spec:
                 secretKeyRef:
                   name: travelbuddy-runtime
                   key: AZURE_FACE_KEY
-                  optional: true
-            - name: VISION_AI_PROVIDER
-              valueFrom:
-                secretKeyRef:
-                  name: travelbuddy-runtime
-                  key: VISION_AI_PROVIDER
-                  optional: true
-            - name: VISION_AI_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: travelbuddy-runtime
-                  key: VISION_AI_API_KEY
-                  optional: true
-            - name: VISION_AI_MODEL
-              valueFrom:
-                secretKeyRef:
-                  name: travelbuddy-runtime
-                  key: VISION_AI_MODEL
                   optional: true
           readinessProbe:
             httpGet:

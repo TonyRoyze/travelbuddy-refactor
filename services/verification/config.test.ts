@@ -13,11 +13,16 @@ describe("loadVerificationConfig", () => {
       port: 5176,
       hmacPepper: undefined,
       azureFace: undefined,
-      visionAi: undefined,
+      ocr: {
+        enabled: true,
+        command: "tesseract",
+        lang: "eng",
+        timeoutMs: 15000,
+      },
     });
   });
 
-  it("accepts the configured modes and provider defaults", () => {
+  it("accepts the configured modes and OCR settings", () => {
     const config = loadVerificationConfig({
       VERIFICATION_MODE: "assisted",
       VERIFICATION_PROVIDER_MODE: "option_b_hybrid",
@@ -25,8 +30,10 @@ describe("loadVerificationConfig", () => {
       VERIFICATION_HMAC_PEPPER: "fixture",
       AZURE_FACE_ENDPOINT: "https://resource-123.cognitiveservices.azure.com/",
       AZURE_FACE_KEY: "fixture",
-      VISION_AI_PROVIDER: "openai",
-      VISION_AI_API_KEY: "fixture",
+      VERIFICATION_OCR_ENABLED: "true",
+      TESSERACT_PATH: "/opt/homebrew/bin/tesseract",
+      VERIFICATION_OCR_LANG: "eng+snum",
+      VERIFICATION_OCR_TIMEOUT_MS: "12000",
     });
     expect(config).toMatchObject({
       mode: "assisted",
@@ -36,10 +43,11 @@ describe("loadVerificationConfig", () => {
       azureFace: {
         endpoint: "https://resource-123.cognitiveservices.azure.com",
       },
-      visionAi: {
-        provider: "openai",
-        model: "gpt-4o",
-        endpoint: "https://api.openai.com",
+      ocr: {
+        enabled: true,
+        command: "/opt/homebrew/bin/tesseract",
+        lang: "eng+snum",
+        timeoutMs: 12000,
       },
     });
   });
@@ -58,31 +66,19 @@ describe("loadVerificationConfig", () => {
     ).toThrow("AZURE_FACE_ENDPOINT");
   });
 
-  it("requires explicit trust for a custom Vision HTTPS origin", () => {
-    expect(() =>
-      loadVerificationConfig({ VISION_AI_BASE_URL: "https://proxy.example" }),
-    ).toThrow("VISION_AI_BASE_URL");
+  it("validates local OCR command, language, and timeout settings", () => {
     expect(
-      loadVerificationConfig({
-        VISION_AI_BASE_URL: "https://proxy.example:8443",
-        VISION_AI_ALLOW_CUSTOM_ORIGIN: "true",
-        VISION_AI_API_KEY: "fixture",
-      }).visionAi?.endpoint,
-    ).toBe("https://proxy.example:8443");
-    for (const url of [
-      "http://proxy.example",
-      "https://proxy.example/../",
-      "https://key@proxy.example",
-      "https://proxy.example/?",
-      "https://proxy.example/#",
-    ]) {
-      expect(() =>
-        loadVerificationConfig({
-          VISION_AI_BASE_URL: url,
-          VISION_AI_ALLOW_CUSTOM_ORIGIN: "true",
-        }),
-      ).toThrow("VISION_AI_BASE_URL");
-    }
+      loadVerificationConfig({ VERIFICATION_OCR_ENABLED: "false" }).ocr.enabled,
+    ).toBe(false);
+    expect(() =>
+      loadVerificationConfig({ TESSERACT_PATH: "tesseract; rm -rf /" }),
+    ).toThrow("TESSERACT_PATH");
+    expect(() =>
+      loadVerificationConfig({ VERIFICATION_OCR_LANG: "eng;id" }),
+    ).toThrow("VERIFICATION_OCR_LANG");
+    expect(() =>
+      loadVerificationConfig({ VERIFICATION_OCR_TIMEOUT_MS: "50" }),
+    ).toThrow("VERIFICATION_OCR_TIMEOUT_MS");
   });
 
   it("rejects invalid mode settings", () => {
@@ -92,9 +88,6 @@ describe("loadVerificationConfig", () => {
     expect(() =>
       loadVerificationConfig({ VERIFICATION_PROVIDER_MODE: "hybrid" }),
     ).toThrow("VERIFICATION_PROVIDER_MODE");
-    expect(() =>
-      loadVerificationConfig({ VISION_AI_PROVIDER: "other" }),
-    ).toThrow("VISION_AI_PROVIDER");
   });
 
   it("ignores blank entries in .env.verification.local so .env.media.local values survive", () => {

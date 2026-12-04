@@ -128,7 +128,7 @@ export async function requestBuddyManualReview() {
 
 const configSchema = z.object({
   livenessConfigured: z.boolean(),
-  visionConfigured: z.boolean(),
+  ocrConfigured: z.boolean(),
   mode: z.enum(["shadow", "assisted", "auto"]),
   providerMode: z.string(),
 });

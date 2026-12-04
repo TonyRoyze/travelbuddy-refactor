@@ -31,7 +31,7 @@ function dependencies() {
     config: baseConfig,
     provider: {
       livenessConfigured: true,
-      visionConfigured: true,
+      ocrConfigured: true,
       createLivenessSession: vi
         .fn<
           VerificationServerDependencies["provider"]["createLivenessSession"]
@@ -73,7 +73,7 @@ describe("verification HTTP API", () => {
     });
     expect(await response.json()).toEqual({
       livenessConfigured: true,
-      visionConfigured: true,
+      ocrConfigured: true,
       mode: "auto",
       providerMode: "option_a_inhouse",
     });

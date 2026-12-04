@@ -4,7 +4,7 @@ import {
   extractionSchemas,
   type DocumentExtraction,
   type ExtractionBySlot,
-} from "./providers/vision-ai";
+} from "./providers/ocr";
 import type { DocumentSlot, VerificationJob } from "./types";
 
 export const accountId = "10000000-0000-4000-8000-000000000001";

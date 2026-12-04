@@ -76,41 +76,12 @@ export function loadVerificationConfig(env?: NodeJS.ProcessEnv) {
       "AZURE_FACE_ENDPOINT must be an Azure Cognitive Services resource origin.",
     );
 
-  const visionProvider =
-    settings.VISION_AI_PROVIDER ??
-    (settings.VISION_AI_BASE_URL?.replace(/\/$/, "") ===
-    "https://api.openai.com"
-      ? "openai"
-      : "gemini");
-  if (visionProvider !== "gemini" && visionProvider !== "openai")
-    throw new Error("Invalid VISION_AI_PROVIDER.");
-  const defaultVisionHost =
-    visionProvider === "gemini"
-      ? "generativelanguage.googleapis.com"
-      : "api.openai.com";
-  const visionEndpoint = httpsOrigin(
-    settings.VISION_AI_BASE_URL || `https://${defaultVisionHost}`,
-    "VISION_AI_BASE_URL",
-  );
-  const standardVisionHosts = [
-    "generativelanguage.googleapis.com",
-    "api.openai.com",
-  ];
-  if (
-    (standardVisionHosts.includes(visionEndpoint.hostname) &&
-      visionEndpoint.hostname !== defaultVisionHost) ||
-    (visionEndpoint.origin !== `https://${defaultVisionHost}` &&
-      settings.VISION_AI_ALLOW_CUSTOM_ORIGIN !== "true")
-  )
-    throw new Error(
-      "VISION_AI_BASE_URL must use the selected provider's origin unless a custom origin is explicitly enabled.",
-    );
-
-  const visionModel =
-    settings.VISION_AI_MODEL ||
-    (visionProvider === "gemini" ? "gemini-2.5-flash" : "gpt-4o");
-  if (!/^[a-zA-Z0-9][a-zA-Z0-9._:-]*$/.test(visionModel))
-    throw new Error("Invalid VISION_AI_MODEL.");
+  const ocrCommand = settings.TESSERACT_PATH || "tesseract";
+  if (!/^[a-zA-Z0-9._/\\:-]{1,260}$/.test(ocrCommand))
+    throw new Error("Invalid TESSERACT_PATH.");
+  const ocrLang = settings.VERIFICATION_OCR_LANG || "eng";
+  if (!/^[a-zA-Z0-9_+-]{2,32}$/.test(ocrLang))
+    throw new Error("Invalid VERIFICATION_OCR_LANG.");
 
   return {
     mode: mode.data,
@@ -157,14 +128,18 @@ export function loadVerificationConfig(env?: NodeJS.ProcessEnv) {
       faceEndpoint && settings.AZURE_FACE_KEY
         ? { endpoint: faceEndpoint.origin, key: settings.AZURE_FACE_KEY }
         : undefined,
-    visionAi: settings.VISION_AI_API_KEY
-      ? ({
-          endpoint: visionEndpoint.origin,
-          key: settings.VISION_AI_API_KEY,
-          model: visionModel,
-          provider: visionProvider,
-        } as const)
-      : undefined,
+    ocr: {
+      enabled: settings.VERIFICATION_OCR_ENABLED !== "false",
+      command: ocrCommand,
+      lang: ocrLang,
+      timeoutMs: numberSetting(
+        settings.VERIFICATION_OCR_TIMEOUT_MS,
+        15000,
+        "VERIFICATION_OCR_TIMEOUT_MS",
+        1000,
+        60000,
+      ),
+    },
   } as const;
 }
 export type VerificationConfig = ReturnType<typeof loadVerificationConfig>;

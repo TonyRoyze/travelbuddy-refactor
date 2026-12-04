@@ -1,11 +1,11 @@
 import type { VerificationConfig } from "../config";
 import { AzureFaceClient } from "./azure-face";
 import type { IdentityVerificationProvider } from "./interface";
+import { OcrClient } from "./ocr";
 import {
   signSessionReference,
   verifySessionReference,
 } from "./session-reference";
-import { VisionAiClient } from "./vision-ai";
 
 export function createVerificationProvider(
   config: VerificationConfig,
@@ -13,11 +13,11 @@ export function createVerificationProvider(
   const azureConfig =
     config.providerMode === "option_a_inhouse" ? config.azureFace : undefined;
   const azure = azureConfig && new AzureFaceClient(azureConfig);
-  const vision = config.visionAi && new VisionAiClient(config.visionAi);
+  const ocr = config.ocr.enabled ? new OcrClient(config.ocr) : undefined;
   return {
     mode: config.providerMode,
     livenessConfigured: !!azure,
-    visionConfigured: !!vision,
+    ocrConfigured: !!ocr,
     async createLivenessSession(accountId) {
       if (!azure || !azureConfig) return null;
       const session = await azure.createLivenessSession(accountId);
@@ -47,7 +47,7 @@ export function createVerificationProvider(
     verifyFace: async (selfie, target, signal) =>
       azure?.verifyFace(selfie, target, signal) ?? null,
     extractDocument: async (slot, jpeg, signal, passport) =>
-      vision?.extractDocument(slot, jpeg, signal, passport) ?? null,
+      ocr?.extractDocument(slot, jpeg, signal, passport) ?? null,
     async deleteLivenessSession(reference, accountId, submittedAt) {
       if (!azure || !azureConfig) return;
       const sessionId = verifySessionReference(

@@ -152,7 +152,7 @@ describe("buddy application API", () => {
   it("loads configuration and starts liveness using the account JWT", async () => {
     const config = {
       livenessConfigured: true,
-      visionConfigured: true,
+      ocrConfigured: true,
       mode: "shadow",
       providerMode: "option_a_inhouse",
     };

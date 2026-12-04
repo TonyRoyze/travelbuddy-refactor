@@ -33,7 +33,7 @@ export interface VerificationServerDependencies {
   config: Pick<VerificationConfig, "allowedOrigins" | "mode" | "providerMode">;
   provider: Pick<
     IdentityVerificationProvider,
-    "livenessConfigured" | "visionConfigured" | "createLivenessSession"
+    "livenessConfigured" | "ocrConfigured" | "createLivenessSession"
   >;
   authenticate(token: string): Promise<unknown>;
   getImage(
@@ -89,7 +89,7 @@ export function createVerificationServer(deps: VerificationServerDependencies) {
         if (req.method === "GET" && path === configPath) {
           return send(200, {
             livenessConfigured: deps.provider.livenessConfigured,
-            visionConfigured: deps.provider.visionConfigured,
+            ocrConfigured: deps.provider.ocrConfigured,
             mode: deps.config.mode,
             providerMode: deps.config.providerMode,
           });

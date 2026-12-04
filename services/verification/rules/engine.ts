@@ -1,7 +1,7 @@
 import type { VerificationConfig } from "../config";
 import type { ImageInspection } from "../image-qa";
 import type { parseSriLankanNicPdf417 } from "../barcode/pdf417";
-import type { ExtractionBySlot } from "../providers/vision-ai";
+import type { ExtractionBySlot } from "../providers/ocr";
 import type {
   DecisionBucket,
   DocumentSlot,

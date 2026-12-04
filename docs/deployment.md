@@ -92,9 +92,9 @@ Apply the buddy application and verification automation migrations (`20261119090
 
 The container and `pnpm dev` run `services/verification/server.ts` (port `5176`, proxied at `/verification-api/`) alongside `services/verification/worker.ts`.
 
-- Copy [.env.verification.example](../.env.verification.example) to `.env.verification.local` for local configuration, or populate optional keys in the `travelbuddy-runtime` Kubernetes Secret (`VERIFICATION_HMAC_PEPPER`, `AZURE_FACE_ENDPOINT`, `AZURE_FACE_KEY`, `VISION_AI_PROVIDER`, `VISION_AI_API_KEY`, `VISION_AI_MODEL`).
+- Copy [.env.verification.example](../.env.verification.example) to `.env.verification.local` for local configuration (the service uses local `tesseract` OCR bundled in the Docker image, so no Vision AI API keys are needed), and optionally populate `VERIFICATION_HMAC_PEPPER`, `AZURE_FACE_ENDPOINT`, and `AZURE_FACE_KEY` in the `travelbuddy-runtime` Kubernetes Secret.
 - Apply the updated [k8s/deployment.yaml](../k8s/deployment.yaml) manifest (not just `kubectl set image`) so the pod receives the `VERIFICATION_*` environment variables and optional `travelbuddy-runtime` `secretKeyRef` mappings.
-- When Azure Face or Vision AI keys are unset, the worker safely escalates submissions to Amber (`manual_review`) rather than rejecting applicants.
+- When `AZURE_FACE_*` keys are unset or on-device liveness is unavailable, the worker still runs local OCR and Smart NIC barcode verification and safely routes unverified biometric checks to Amber (`manual_review`) rather than rejecting applicants.
 - `VERIFICATION_MODE` supports `shadow` (runs all checks and logs results while routing every submission to `manual_review`), `assisted` (auto-routes Red `changes_requested` and holds Green/Amber for review), and `auto` (default; auto-approves clean Green passes, routes Amber to `manual_review`, and requests changes on Red).
 
 ### Administrator role & manual review console

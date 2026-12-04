@@ -1,5 +1,5 @@
 import type { RuleOutcome } from "../types";
-import type { DocumentExtraction } from "../providers/vision-ai";
+import type { DocumentExtraction } from "../providers/ocr";
 
 export function rule(
   code: RuleOutcome["code"],

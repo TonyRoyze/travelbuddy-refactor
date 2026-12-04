@@ -1,4 +1,4 @@
-import type { ExtractionBySlot } from "../providers/vision-ai";
+import type { ExtractionBySlot } from "../providers/ocr";
 import { requiredEvidence, rule } from "./evidence";
 import { compareSriLankanNames } from "./names";
 import { daysUntilColomboDate, normalizeNic } from "./nic";

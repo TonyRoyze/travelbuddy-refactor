@@ -24,7 +24,7 @@ function dependencies() {
   const provider = {
     mode: "option_a_inhouse",
     livenessConfigured: true,
-    visionConfigured: true,
+    ocrConfigured: true,
     createLivenessSession:
       vi.fn<IdentityVerificationProvider["createLivenessSession"]>(),
     getLivenessResult: vi
