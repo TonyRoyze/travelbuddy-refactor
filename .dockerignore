@@ -1,9 +1,18 @@
+.git
+.github
+.env*
+client_secret*.json
 node_modules
 .next
-.git
-.env
-.env.*
-client_secret*.json
+dist
 tmp
 output
 *.log
+coverage
+playwright-report
+test-results
+.supabase
+supabase/.temp
+
+# Standalone reference app; production builds use the root Vite app.
+bo-theme-preview
