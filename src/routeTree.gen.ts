@@ -24,6 +24,7 @@ import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as BuddyIdRouteImport } from './routes/buddy.$id'
 import { Route as DestinationsSlugRouteImport } from './routes/destinations.$slug'
 import { Route as ExperienceIdRouteImport } from './routes/experience.$id'
+import { Route as TravelerIdRouteImport } from './routes/traveler.$id'
 import { Route as AuthenticatedAccountIndexRouteImport } from './routes/_authenticated.account.index'
 import { Route as AuthenticatedAccountDashboardRouteImport } from './routes/_authenticated.account.dashboard'
 import { Route as AuthenticatedAccountProfileRouteImport } from './routes/_authenticated.account.profile'
@@ -111,6 +112,11 @@ const DestinationsSlugRoute = DestinationsSlugRouteImport.update({
 const ExperienceIdRoute = ExperienceIdRouteImport.update({
   id: '/experience/$id',
   path: '/experience/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TravelerIdRoute = TravelerIdRouteImport.update({
+  id: '/traveler/$id',
+  path: '/traveler/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAccountIndexRoute =
@@ -212,6 +218,7 @@ export interface FileRoutesByFullPath {
   '/buddy/$id': typeof BuddyIdRoute
   '/destinations/$slug': typeof DestinationsSlugRoute
   '/experience/$id': typeof ExperienceIdRoute
+  '/traveler/$id': typeof TravelerIdRoute
   '/account/dashboard': typeof AuthenticatedAccountDashboardRoute
   '/account/profile': typeof AuthenticatedAccountProfileRoute
   '/account/reviews': typeof AuthenticatedAccountReviewsRoute
@@ -242,6 +249,7 @@ export interface FileRoutesByTo {
   '/buddy/$id': typeof BuddyIdRoute
   '/destinations/$slug': typeof DestinationsSlugRoute
   '/experience/$id': typeof ExperienceIdRoute
+  '/traveler/$id': typeof TravelerIdRoute
   '/account/dashboard': typeof AuthenticatedAccountDashboardRoute
   '/account/profile': typeof AuthenticatedAccountProfileRoute
   '/account/reviews': typeof AuthenticatedAccountReviewsRoute
@@ -274,6 +282,7 @@ export interface FileRoutesById {
   '/buddy/$id': typeof BuddyIdRoute
   '/destinations/$slug': typeof DestinationsSlugRoute
   '/experience/$id': typeof ExperienceIdRoute
+  '/traveler/$id': typeof TravelerIdRoute
   '/_authenticated/account/dashboard': typeof AuthenticatedAccountDashboardRoute
   '/_authenticated/account/profile': typeof AuthenticatedAccountProfileRoute
   '/_authenticated/account/reviews': typeof AuthenticatedAccountReviewsRoute
@@ -306,6 +315,7 @@ export interface FileRouteTypes {
     | '/buddy/$id'
     | '/destinations/$slug'
     | '/experience/$id'
+    | '/traveler/$id'
     | '/account/dashboard'
     | '/account/profile'
     | '/account/reviews'
@@ -336,6 +346,7 @@ export interface FileRouteTypes {
     | '/buddy/$id'
     | '/destinations/$slug'
     | '/experience/$id'
+    | '/traveler/$id'
     | '/account/dashboard'
     | '/account/profile'
     | '/account/reviews'
@@ -367,6 +378,7 @@ export interface FileRouteTypes {
     | '/buddy/$id'
     | '/destinations/$slug'
     | '/experience/$id'
+    | '/traveler/$id'
     | '/_authenticated/account/dashboard'
     | '/_authenticated/account/profile'
     | '/_authenticated/account/reviews'
@@ -395,6 +407,7 @@ export interface RootRouteChildren {
   BuddyIdRoute: typeof BuddyIdRoute
   DestinationsSlugRoute: typeof DestinationsSlugRoute
   ExperienceIdRoute: typeof ExperienceIdRoute
+  TravelerIdRoute: typeof TravelerIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -502,6 +515,13 @@ declare module '@tanstack/react-router' {
       path: '/experience/$id'
       fullPath: '/experience/$id'
       preLoaderRoute: typeof ExperienceIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/traveler/$id': {
+      id: '/traveler/$id'
+      path: '/traveler/$id'
+      fullPath: '/traveler/$id'
+      preLoaderRoute: typeof TravelerIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/account/': {
@@ -664,6 +684,7 @@ const rootRouteChildren: RootRouteChildren = {
   BuddyIdRoute: BuddyIdRoute,
   DestinationsSlugRoute: DestinationsSlugRoute,
   ExperienceIdRoute: ExperienceIdRoute,
+  TravelerIdRoute: TravelerIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -249,6 +249,12 @@ export function AccountOverview({
                   {a.profileDetails.homeBase}
                 </p>
               )}
+              {a.profileDetails.currentLocation &&
+                a.profileDetails.currentLocation !== a.profileDetails.homeBase && (
+                  <p className="text-xs text-muted-foreground">
+                    Currently in {a.profileDetails.currentLocation}
+                  </p>
+                )}
             </div>
           </CardContent>
           <CardContent className="grid w-full grid-cols-3 gap-2 pt-0 [&>*]:w-full">
@@ -261,9 +267,20 @@ export function AccountOverview({
               <Pencil data-icon="inline-start" />
               Edit
             </Link>
-            {buddy && (
+            {buddy ? (
               <Link
                 to="/buddy/$id"
+                params={{ id: a.id }}
+                aria-label="View public profile"
+                title="View public profile"
+                className={buttonVariants({ variant: "default", size: "sm" })}
+              >
+                <UserRound data-icon="inline-start" />
+                View
+              </Link>
+            ) : (
+              <Link
+                to="/traveler/$id"
                 params={{ id: a.id }}
                 aria-label="View public profile"
                 title="View public profile"

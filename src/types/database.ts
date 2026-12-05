@@ -163,6 +163,7 @@ export type Database = {
         Args: { booking_id: string; body: string; rating: number }
         Returns: Json
       }
+      traveler_profile: { Args: { profile_id: string }; Returns: Json }
     }
     Enums: {
       [_ in never]: never

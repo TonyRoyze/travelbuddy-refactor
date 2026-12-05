@@ -1,10 +1,16 @@
 import { describe, it, expect } from "vitest";
-import { profileSchema, validateProfileFile } from "./profile-model";
+import {
+  joinProfileTags,
+  profileSchema,
+  splitProfileTags,
+  validateProfileFile,
+} from "./profile-model";
 const profile = {
   displayName: " Maya ",
   profileDetails: {
     bio: "Tea lover",
     homeBase: "Ella",
+    currentLocation: "Kandy",
     languages: "Sinhala",
     interests: "Hiking",
     travelStyle: "Slow",
@@ -19,6 +25,23 @@ describe("profile inputs", () => {
       ...profile.profileDetails,
       displayCurrency: "LKR",
     });
+    const withoutCurrent = {
+      ...profile,
+      profileDetails: {
+        bio: profile.profileDetails.bio,
+        homeBase: profile.profileDetails.homeBase,
+        languages: profile.profileDetails.languages,
+        interests: profile.profileDetails.interests,
+        travelStyle: profile.profileDetails.travelStyle,
+        specialties: profile.profileDetails.specialties,
+        yearsExperience: profile.profileDetails.yearsExperience,
+      },
+    };
+    expect(profileSchema.parse(withoutCurrent).profileDetails).toEqual({
+      ...withoutCurrent.profileDetails,
+      currentLocation: "",
+      displayCurrency: "LKR",
+    });
   });
   it("rejects oversized text, fractional or out-of-range years", () => {
     expect(
@@ -27,6 +50,15 @@ describe("profile inputs", () => {
         profileDetails: {
           ...{ ...profile.profileDetails, displayCurrency: "LKR" },
           bio: "a".repeat(501),
+        },
+      }).success,
+    ).toBe(false);
+    expect(
+      profileSchema.safeParse({
+        ...profile,
+        profileDetails: {
+          ...{ ...profile.profileDetails, displayCurrency: "LKR" },
+          currentLocation: "a".repeat(121),
         },
       }).success,
     ).toBe(false);
@@ -40,6 +72,16 @@ describe("profile inputs", () => {
           },
         }).success,
       ).toBe(false);
+  });
+  it("splits and deduplicates profile tags within character bounds", () => {
+    expect(splitProfileTags(" English, , Sinhala ,Tamil ")).toEqual([
+      "English",
+      "Sinhala",
+      "Tamil",
+    ]);
+    expect(
+      joinProfileTags(["Food", "food", "Hiking", "Photography"], 14),
+    ).toBe("Food, Hiking");
   });
   it("bounds photo/video input before uploading while leaving content validation to the server", () => {
     expect(

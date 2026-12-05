@@ -35,15 +35,34 @@ END $$;
 RESET ROLE;
 SELECT set_config('request.jwt.claim.sub','b9292929-9292-4292-8292-929292929292',true);
 SET LOCAL ROLE authenticated;
-DO $$ BEGIN
- BEGIN PERFORM travelbuddy_api.set_profile_media('{"kind":"videos","ids":[]}',1);RAISE EXCEPTION 'traveler published video';EXCEPTION WHEN insufficient_privilege THEN NULL;END;
+DO $$ DECLARE t jsonb; BEGIN
+ t:=travelbuddy_api.account();
+ t:=travelbuddy_api.save_profile('{"displayName":"Profile Traveler","profileDetails":{"bio":"Trail walker","homeBase":"Colombo","currentLocation":"Kandy","languages":"English, Sinhala","interests":"Hiking, Tea","travelStyle":"Slow","specialties":"","yearsExperience":null}}',(t->>'revision')::int);
+ ASSERT t->'profileDetails'->>'currentLocation'='Kandy','traveler currentLocation saved';
+ t:=travelbuddy_api.set_profile_media('{"kind":"photo","id":"94949494-9494-4494-8494-949494949494"}',(t->>'revision')::int);
+ ASSERT t->>'avatarMediaId'='94949494-9494-4494-8494-949494949494','traveler avatar saved';
+ BEGIN PERFORM travelbuddy_api.set_profile_media('{"kind":"videos","ids":[]}',(t->>'revision')::int);RAISE EXCEPTION 'traveler published video';EXCEPTION WHEN insufficient_privilege THEN NULL;END;
 END $$;
 RESET ROLE;
-UPDATE travelbuddy_backend.accounts SET data=jsonb_set(data,'{status}','"suspended"') WHERE id='91919191-9191-4191-8191-919191919191';
+SET LOCAL ROLE anon;
+DO $$ DECLARE tp jsonb; BEGIN
+ tp:=travelbuddy_api.traveler_profile('92929292-9292-4292-8292-929292929292');
+ ASSERT tp->>'displayName'='Profile Traveler','public traveler profile';
+ ASSERT tp->'profileDetails'->>'currentLocation'='Kandy','traveler location public';
+ ASSERT tp->'profileDetails'->>'interests'='Hiking, Tea','traveler interests public';
+ ASSERT NOT(tp ?| ARRAY['email','roles','revision','supabase_user_id']),'private traveler fields absent';
+ ASSERT NOT(tp->'profileDetails' ?| ARRAY['displayCurrency','specialties','yearsExperience']),'non-public traveler fields omitted';
+ ASSERT travelbuddy_api.media_path('94949494-9494-4494-8494-949494949494')='test/other.png','public traveler avatar readable';
+ BEGIN PERFORM travelbuddy_api.traveler_profile('91919191-9191-4191-8191-919191919191');RAISE EXCEPTION 'buddy exposed on traveler endpoint';EXCEPTION WHEN no_data_found THEN NULL;END;
+END $$;
+RESET ROLE;
+UPDATE travelbuddy_backend.accounts SET data=jsonb_set(data,'{status}','"suspended"') WHERE id IN ('91919191-9191-4191-8191-919191919191','92929292-9292-4292-8292-929292929292');
 SET LOCAL ROLE anon;
 DO $$ BEGIN
  BEGIN PERFORM travelbuddy_api.buddy_profile('91919191-9191-4191-8191-919191919191');RAISE EXCEPTION 'suspended profile exposed';EXCEPTION WHEN no_data_found THEN NULL;END;
  BEGIN PERFORM travelbuddy_api.media_path('93939393-9393-4393-8393-939393939393');RAISE EXCEPTION 'suspended photo exposed';EXCEPTION WHEN insufficient_privilege THEN NULL;END;
+ BEGIN PERFORM travelbuddy_api.traveler_profile('92929292-9292-4292-8292-929292929292');RAISE EXCEPTION 'suspended traveler profile exposed';EXCEPTION WHEN no_data_found THEN NULL;END;
+ BEGIN PERFORM travelbuddy_api.media_path('94949494-9494-4494-8494-949494949494');RAISE EXCEPTION 'suspended traveler photo exposed';EXCEPTION WHEN insufficient_privilege THEN NULL;END;
 END $$;
 RESET ROLE;
 ROLLBACK;

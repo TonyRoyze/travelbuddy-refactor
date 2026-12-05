@@ -9,13 +9,18 @@ import { accountQuery } from "@/lib/queries";
 import { rpc } from "@/lib/supabase";
 import { useTheme, type Theme } from "@/app/theme";
 import {
+  LANGUAGE_SUGGESTIONS,
+  TRAVELER_INTEREST_SUGGESTIONS,
+  joinProfileTags,
   profileSchema,
   profileSignature,
+  splitProfileTags,
   type ProfileDetails,
 } from "./profile-model";
 import type { Account } from "./types";
 import { ProfileMedia } from "./profile-media";
-import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -40,15 +45,34 @@ function Settings({ account }: { account: Account }) {
   );
   return (
     <section className="profile-workspace mx-auto flex max-w-6xl flex-col gap-7">
-      <Link to="/account" className="text-primary">
-        Back to your account
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link to="/account" className="text-primary">
+          Back to your account
+        </Link>
+        {buddy ? (
+          <Link
+            to="/buddy/$id"
+            params={{ id: account.id }}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            View public profile
+          </Link>
+        ) : (
+          <Link
+            to="/traveler/$id"
+            params={{ id: account.id }}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            View public profile
+          </Link>
+        )}
+      </div>
       <div>
         <h1>{buddy ? "Your Buddy profile" : "Make it easier to meet."}</h1>
         <p className="mt-3 text-muted-foreground">
           {buddy
             ? "Show travelers what you know and the places you love."
-            : "Share what you enjoy so the right buddy can find you."}
+            : "Share your interests, languages, and location so local buddies can tailor recommendations."}
         </p>
       </div>
       <div className="flex flex-col gap-6">
@@ -146,6 +170,27 @@ function ProfileForm({ account, buddy }: { account: Account; buddy: boolean }) {
     save.reset();
     setError(undefined);
   };
+  const languages = splitProfileTags(draft.profileDetails.languages);
+  const interests = splitProfileTags(draft.profileDetails.interests);
+  const specialties = splitProfileTags(draft.profileDetails.specialties);
+  const completenessChecks = [
+    { label: "Photo", done: !!account.avatarMediaId },
+    { label: "Bio", done: !!draft.profileDetails.bio.trim() },
+    {
+      label: "Location",
+      done: !!(
+        draft.profileDetails.homeBase.trim() ||
+        draft.profileDetails.currentLocation.trim()
+      ),
+    },
+    { label: "Languages", done: languages.length > 0 },
+    {
+      label: buddy ? "Specialties" : "Interests",
+      done: (buddy ? specialties : interests).length > 0,
+    },
+  ];
+  const completedCount = completenessChecks.filter((item) => item.done).length;
+
   return (
     <Card>
       <CardHeader>
@@ -153,6 +198,24 @@ function ProfileForm({ account, buddy }: { account: Account; buddy: boolean }) {
         <CardDescription>
           These details help people put a face to your plans.
         </CardDescription>
+        <div
+          aria-label="Profile completeness"
+          className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border bg-muted/35 p-3"
+        >
+          <span className="text-xs font-semibold text-foreground">
+            Profile completeness: {completedCount}/{completenessChecks.length}
+          </span>
+          <div className="flex flex-wrap gap-1.5">
+            {completenessChecks.map((item) => (
+              <Badge
+                key={item.label}
+                variant={item.done ? "secondary" : "outline"}
+              >
+                {item.done ? `✓ ${item.label}` : item.label}
+              </Badge>
+            ))}
+          </div>
+        </div>
       </CardHeader>
       <CardContent>
         <form onSubmit={submit} className="flex flex-col gap-7">
@@ -223,17 +286,40 @@ function ProfileForm({ account, buddy }: { account: Account; buddy: boolean }) {
               <FieldLabel htmlFor="profile-languages">Languages</FieldLabel>
               <TagsInput
                 id="profile-languages"
-                value={draft.profileDetails.languages
-                  .split(",")
-                  .map((item) => item.trim())
-                  .filter(Boolean)}
-                onChange={(items) => detail("languages", items.join(", "))}
+                value={languages}
+                onChange={(items) =>
+                  detail("languages", joinProfileTags(items, 160))
+                }
                 maxTags={12}
                 maxTagLength={40}
                 inputLabel="Add a language"
                 disabled={save.isPending}
                 placeholder="For example, English"
               />
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {LANGUAGE_SUGGESTIONS.map((lang) => {
+                  const selected = languages.some(
+                    (item) =>
+                      item.toLocaleLowerCase() === lang.toLocaleLowerCase(),
+                  );
+                  return (
+                    <button
+                      key={lang}
+                      type="button"
+                      disabled={save.isPending || selected}
+                      onClick={() =>
+                        detail(
+                          "languages",
+                          joinProfileTags([...languages, lang], 160),
+                        )
+                      }
+                      className="rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
+                    >
+                      + {lang}
+                    </button>
+                  );
+                })}
+              </div>
             </Field>
             {buddy ? (
               <>
@@ -305,17 +391,56 @@ function ProfileForm({ account, buddy }: { account: Account; buddy: boolean }) {
                   </p>
                 </Field>
                 <Field>
+                  <FieldLabel htmlFor="profile-current-location">
+                    Current or visiting location
+                  </FieldLabel>
+                  <LocationAutocomplete
+                    id="profile-current-location"
+                    value={draft.profileDetails.currentLocation}
+                    onValueChange={(value) => detail("currentLocation", value)}
+                    placeholder="Where are you traveling right now?"
+                    disabled={save.isPending}
+                  />
+                </Field>
+                <Field>
                   <FieldLabel htmlFor="profile-interests">Interests</FieldLabel>
-                  <Input
+                  <TagsInput
                     id="profile-interests"
-                    value={draft.profileDetails.interests}
-                    onChange={(event) =>
-                      detail("interests", event.target.value)
+                    value={interests}
+                    onChange={(items) =>
+                      detail("interests", joinProfileTags(items, 240))
                     }
-                    maxLength={240}
+                    maxTags={12}
+                    maxTagLength={40}
+                    inputLabel="Add an interest"
                     placeholder="Nature, food, history…"
                     disabled={save.isPending}
                   />
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {TRAVELER_INTEREST_SUGGESTIONS.map((interest) => {
+                      const selected = interests.some(
+                        (item) =>
+                          item.toLocaleLowerCase() ===
+                          interest.toLocaleLowerCase(),
+                      );
+                      return (
+                        <button
+                          key={interest}
+                          type="button"
+                          disabled={save.isPending || selected}
+                          onClick={() =>
+                            detail(
+                              "interests",
+                              joinProfileTags([...interests, interest], 240),
+                            )
+                          }
+                          className="rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
+                        >
+                          + {interest}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </Field>
                 <Field>
                   <FieldLabel htmlFor="profile-style">Travel style</FieldLabel>

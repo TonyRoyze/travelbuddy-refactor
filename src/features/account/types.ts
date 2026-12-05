@@ -23,3 +23,14 @@ export interface BuddyProfile {
   >;
   packages: import("@/features/catalog/types").Experience[];
 }
+
+export interface TravelerProfile {
+  id: string;
+  displayName: string;
+  avatarMediaId: string | null;
+  isBuddy: boolean;
+  profileDetails: Pick<
+    ProfileDetails,
+    "bio" | "homeBase" | "currentLocation" | "languages" | "interests" | "travelStyle"
+  >;
+}
