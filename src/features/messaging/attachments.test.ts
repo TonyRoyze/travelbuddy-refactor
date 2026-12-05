@@ -108,4 +108,14 @@ describe("chat attachments", () => {
     ).rejects.toThrow();
     expect(mocks.upload).not.toHaveBeenCalled();
   });
+  it("shares a published package with an optional trimmed note", async () => {
+    await sendChatMessage("thread-4", "  Check this tour out  ", [], "pkg-9");
+    expect(mocks.upload).not.toHaveBeenCalled();
+    expect(mocks.rpc).toHaveBeenCalledWith("send_chat_message", {
+      conversation_id: "thread-4",
+      body: "Check this tour out",
+      files: [],
+      package_id: "pkg-9",
+    });
+  });
 });

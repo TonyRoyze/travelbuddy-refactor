@@ -1,4 +1,3 @@
-import { useMoney } from "@/features/currency/currency-provider";
 import { cn } from "@/lib/utils";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useQuery, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
@@ -17,6 +16,7 @@ import type { Conversation, ChatMessage } from "./types";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { MessageComposer } from "./message-composer";
 import { MessageAttachment } from "./message-attachment";
+import { SharedPackageCard } from "./shared-package-card";
 import {
   Message,
   MessageContent,
@@ -42,7 +42,6 @@ export function InboxPage({
   returnTo?: string;
 }) {
   const [search, setSearch] = useState("");
-  const money = useMoney();
   const navigate = useNavigate();
   const client = useQueryClient();
   const account = useQuery(accountQuery());
@@ -334,31 +333,7 @@ export function InboxPage({
                                         {m.body}
                                       </p>
                                       {m.package && (
-                                        <div className="mt-3 flex flex-col gap-2">
-                                          {m.package.id ? (
-                                            <Link
-                                              to="/experience/$id"
-                                              params={{ id: m.package.id }}
-                                              search={{}}
-                                              className="inline-flex items-center gap-2 font-semibold"
-                                            >
-                                              {m.package.title}
-                                              <ExternalLink
-                                                className="size-4"
-                                                aria-hidden="true"
-                                              />
-                                            </Link>
-                                          ) : (
-                                            <strong>{m.package.title}</strong>
-                                          )}
-                                          <p>
-                                            {money(
-                                              m.package.price,
-                                              m.package.currency,
-                                            )}
-                                          </p>
-                                          <p>{m.package.description}</p>
-                                        </div>
+                                        <SharedPackageCard pkg={m.package} />
                                       )}
                                     </BubbleContent>
                                   </Bubble>

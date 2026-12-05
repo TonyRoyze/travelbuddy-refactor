@@ -17,6 +17,7 @@ import {
   Star,
   Check,
   MessageCircle,
+  Send,
   ArrowRight,
 } from "lucide-react";
 import { packageQuery } from "@/lib/queries";
@@ -38,6 +39,7 @@ import { CartStorageNotice } from "@/features/bookings/cart-page";
 import { Problem, Loading } from "@/components/custom-ui/feedback";
 import { Badge } from "@/components/ui/badge";
 import { ExperienceReviews } from "@/features/reviews/reviews";
+import { ShareExperienceInChatDialog } from "@/features/messaging/package-share-dialog";
 export function ExperiencePage({
   id,
   initial,
@@ -70,6 +72,7 @@ export function ExperiencePage({
   const [cartError, setCartError] = useState<unknown>();
   const saving = useRef(false);
   const [adding, setAdding] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const navigate = useNavigate();
   const { session } = useSession();
   const availability = useQuery({
@@ -449,6 +452,17 @@ export function ExperiencePage({
               <MessageCircle data-icon="inline-start" />
               {p.canChat ? "Chat with provider" : "Provider chat unavailable"}
             </Button>
+            <Button
+              variant="outline"
+              onClick={() =>
+                session
+                  ? setShareOpen(true)
+                  : navigate({ to: "/login", search: { returnTo: back } })
+              }
+            >
+              <Send data-icon="inline-start" />
+              Share in chat
+            </Button>
             <p className="text-sm text-muted-foreground">
               Ask your host a question before confirming. Your selection stays
               with you. Chatting does not reserve places.
@@ -456,6 +470,13 @@ export function ExperiencePage({
           </CardFooter>
         </Card>
       </div>
+      {session && (
+        <ShareExperienceInChatDialog
+          open={shareOpen}
+          onOpenChange={setShareOpen}
+          experience={p}
+        />
+      )}
     </article>
   );
 }

@@ -25,6 +25,10 @@ export interface ChatMessage {
     description: string;
     price: number;
     currency: string;
+    image?: string;
+    destination?: string;
+    duration?: string;
+    category?: string;
     vehicleDetails?: string;
   } | null;
 }
