@@ -10,6 +10,7 @@ import {
   CalendarDays,
   MessageCircle,
   UserRound,
+  UsersRound,
   ShoppingBag,
   Moon,
   Sun,
@@ -93,6 +94,11 @@ export function Shell() {
         },
       ]
     : navigation;
+  const desktopNavItems = [
+    ...navItems.slice(0, 2),
+    { to: "/people" as const, label: "People", icon: UsersRound },
+    ...navItems.slice(2),
+  ];
   const auth = [
     "/login",
     "/register",
@@ -110,7 +116,11 @@ export function Shell() {
         ? pathname === "/search" ||
           pathname.startsWith("/destinations/") ||
           pathname.startsWith("/experience/")
-        : pathname.startsWith(to);
+        : to === "/people"
+          ? pathname === "/people" ||
+            pathname.startsWith("/traveler/") ||
+            pathname.startsWith("/buddy/")
+          : pathname.startsWith(to);
 
   return (
     <div
@@ -137,7 +147,7 @@ export function Shell() {
               className="hidden items-center gap-1 md:flex"
               aria-label="Main navigation"
             >
-              {navItems.map((item) => {
+              {desktopNavItems.map((item) => {
                 const isSelected = active(item.to);
                 return (
                   <Link

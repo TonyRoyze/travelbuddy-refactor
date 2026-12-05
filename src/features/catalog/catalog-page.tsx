@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
-import { SlidersHorizontal, X } from "lucide-react";
+import { Compass, SlidersHorizontal, UsersRound, X } from "lucide-react";
 import { useMoney } from "@/features/currency/currency-provider";
+import { peopleSearchSchema } from "@/features/people/model";
 import { useRememberedTravelers } from "@/features/bookings/use-remembered-travelers";
 import { catalogQuery } from "@/lib/queries";
 import { useLiveNowUpdates } from "@/lib/live-now";
@@ -178,6 +179,32 @@ export function CatalogPage({
   );
   return (
     <section className="catalog-results">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div
+          role="navigation"
+          aria-label="Discovery mode"
+          className="inline-flex rounded-full border bg-muted/40 p-1"
+        >
+          <span
+            aria-current="page"
+            className="inline-flex items-center gap-1.5 rounded-full bg-background px-3.5 py-1.5 text-sm font-semibold text-foreground shadow-xs"
+          >
+            <Compass className="size-4 text-primary" aria-hidden="true" />
+            Experiences
+          </span>
+          <Link
+            to="/people"
+            search={peopleSearchSchema.parse({
+              q: parsed.q,
+              location: parsed.destination,
+            })}
+            className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <UsersRound className="size-4" aria-hidden="true" />
+            People
+          </Link>
+        </div>
+      </div>
       <div className="md:hidden mb-4">
         <ExploreMobileSearch key={JSON.stringify(parsed)} filters={parsed} />
       </div>

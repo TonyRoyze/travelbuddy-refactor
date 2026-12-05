@@ -140,6 +140,7 @@ export type Database = {
         Args: { expected_revision: number; input: Json }
         Returns: Json
       }
+      search_people: { Args: { filters?: Json }; Returns: Json }
       search_suggestions: { Args: { query: string }; Returns: Json }
       send_chat_message: {
         Args: { body: string; conversation_id: string; files?: Json; package_id?: string }
