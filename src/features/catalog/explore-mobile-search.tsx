@@ -7,6 +7,11 @@ import { discoveryTowns } from "@/features/nearby/towns";
 import { MobileSearch } from "./mobile-search";
 import { exploreSearchFilters } from "./explore-search-model";
 import { CatalogFilterFields } from "./catalog-filter-fields";
+import { useRememberedTravelers } from "@/features/bookings/use-remembered-travelers";
+import {
+  guestsToTravelers,
+  travelersToGuests,
+} from "@/features/bookings/traveler-memory";
 import type { Guests } from "./guest-selector";
 import type { SearchSuggestion } from "./search-input";
 
@@ -26,12 +31,21 @@ export function ExploreMobileSearch({ filters }: { filters: SearchFilters }) {
   const [debounced, setDebounced] = useState(destination.trim());
   const [date, setDate] = useState(filters.date || "");
   const [endDate, setEndDate] = useState("");
-  const [guests, setGuests] = useState<Guests>({
-    adults: filters.travelers || 0,
-    children: 0,
-    infants: 0,
-    pets: 0,
-  });
+  const remembered = useRememberedTravelers();
+  const [draftGuests, setDraftGuests] = useState<Guests | null>(null);
+  const initialGuests: Guests = filters.travelers
+    ? travelersToGuests(
+        filters.travelers,
+        remembered.hasRemembered ? remembered.guests : undefined,
+      )
+    : remembered.hasRemembered
+      ? remembered.guests
+      : { adults: 0, children: 0, infants: 0, pets: 0 };
+  const guests = draftGuests ?? initialGuests;
+  const setGuests = (next: Guests) => {
+    setDraftGuests(next);
+    remembered.rememberGuests(next);
+  };
   const [clear, setClear] = useState(false);
   const [reset, setReset] = useState(0);
   const [error, setError] = useState("");
@@ -82,6 +96,7 @@ export function ExploreMobileSearch({ filters }: { filters: SearchFilters }) {
         { destination, selected, date, guests },
         new FormData(event.currentTarget),
       );
+      if (guestsToTravelers(guests) >= 1) remembered.rememberGuests(guests);
       setError("");
       void navigate({ to: "/search", search: next });
       return true;

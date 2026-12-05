@@ -3,9 +3,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ExperiencePage } from "@/features/catalog/experience-page";
 import { z } from "zod";
 import { selectionSchema } from "@/lib/validation";
+const experienceSearchSchema = selectionSchema
+  .omit({ travelers: true })
+  .extend({
+    travelers: z.coerce.number().int().min(1).max(12).optional().catch(undefined),
+    item: z.uuid().optional(),
+  });
+
 export const Route = createFileRoute("/experience/$id")({
   validateSearch: (input: SearchSchemaInput & Record<string, unknown>) =>
-    selectionSchema.extend({ item: z.uuid().optional() }).parse(input),
+    experienceSearchSchema.parse(input),
   component: Page,
 });
 function Page() {

@@ -24,6 +24,8 @@ import { destinations } from "./destinations";
 import { destinationSlug } from "./destination-links";
 import { MobileSearch } from "./mobile-search";
 import { GuestSelector, type Guests } from "./guest-selector";
+import { guestsToTravelers } from "@/features/bookings/traveler-memory";
+import { useRememberedTravelers } from "@/features/bookings/use-remembered-travelers";
 import type { SearchSuggestion } from "./search-input";
 import { Calendar as DateCalendar } from "@/components/ui/calendar";
 import type { DateRange } from "react-day-picker";
@@ -68,13 +70,14 @@ export function HomePage() {
   const [dateOpen, setDateOpen] = useState(false);
   const [endDate, setEndDate] = useState("");
   const dateAnchor = useRef<HTMLButtonElement>(null);
-  const [guests, setGuests] = useState<Guests>({
-    adults: 1,
-    children: 0,
-    infants: 0,
-    pets: 0,
-  });
-  const travelers = guests.adults + guests.children + guests.infants;
+  const { guests: rememberedGuests, rememberGuests } = useRememberedTravelers();
+  const [draftGuests, setDraftGuests] = useState<Guests | null>(null);
+  const guests = draftGuests ?? rememberedGuests;
+  const setGuests = (next: Guests) => {
+    setDraftGuests(next);
+    rememberGuests(next);
+  };
+  const travelers = guestsToTravelers(guests);
   const query = useQuery(catalogQuery(searchSchema.parse({})));
   useEffect(() => {
     const timer = window.setTimeout(
@@ -121,6 +124,7 @@ export function HomePage() {
       return false;
     }
     setSearchError("");
+    if (travelers >= 1) rememberGuests(guests);
     const data = new FormData(event.currentTarget);
     void navigate({
       to: "/search",
@@ -481,7 +485,11 @@ export function HomePage() {
             ) : (
               <div className="utrippers-experience-grid">
                 {packages.slice(0, 12).map((experience) => (
-                  <ExperienceCard key={experience.id} experience={experience} />
+                  <ExperienceCard
+                    key={experience.id}
+                    experience={experience}
+                    travelers={travelers || undefined}
+                  />
                 ))}
               </div>
             )}

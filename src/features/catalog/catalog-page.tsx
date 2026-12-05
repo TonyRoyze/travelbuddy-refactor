@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { lazy, Suspense, useState, type FormEvent } from "react";
+import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import { useMoney } from "@/features/currency/currency-provider";
+import { useRememberedTravelers } from "@/features/bookings/use-remembered-travelers";
 import { catalogQuery } from "@/lib/queries";
 import { useLiveNowUpdates } from "@/lib/live-now";
 import { searchSchema } from "@/lib/validation";
@@ -34,6 +35,14 @@ export function CatalogPage({
   const money = useMoney();
   const [filterError, setFilterError] = useState<unknown>();
   const parsed = searchSchema.parse(filters);
+  const {
+    hasRemembered,
+    travelers: rememberedTravelers,
+    rememberTravelers,
+  } = useRememberedTravelers();
+  useEffect(() => {
+    if (parsed.travelers) rememberTravelers(parsed.travelers);
+  }, [parsed.travelers, rememberTravelers]);
   const defaults = clearDraft ? searchSchema.parse({}) : parsed;
   const query = useQuery(catalogQuery(parsed));
   useLiveNowUpdates();
@@ -158,7 +167,10 @@ export function CatalogPage({
           <ExperienceCard
             experience={p}
             date={parsed.date}
-            travelers={parsed.travelers}
+            travelers={
+              parsed.travelers ??
+              (hasRemembered ? rememberedTravelers : undefined)
+            }
           />
         </div>
       ))}

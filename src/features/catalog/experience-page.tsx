@@ -33,6 +33,7 @@ import { SelectCombobox } from "@/components/custom-ui/select-combobox";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { addDays } from "./selection";
 import { useCart } from "@/features/bookings/cart-provider";
+import { useRememberedTravelers } from "@/features/bookings/use-remembered-travelers";
 import { CartStorageNotice } from "@/features/bookings/cart-page";
 import { Problem, Loading } from "@/components/custom-ui/feedback";
 import { Badge } from "@/components/ui/badge";
@@ -42,12 +43,16 @@ export function ExperiencePage({
   initial,
 }: {
   id: string;
-  initial: Selection & { item?: string };
+  initial: Omit<Selection, "travelers"> & { travelers?: number; item?: string };
 }) {
   useLiveNowUpdates();
   const money = useMoney();
   const detail = useQuery(packageQuery(id));
-  const [selection, setSelection] = useState<Selection>(() => ({
+  const { travelers: rememberedTravelers, rememberTravelers } =
+    useRememberedTravelers();
+  const [selection, setSelection] = useState<
+    Omit<Selection, "travelers"> & { travelers?: number }
+  >(() => ({
     ...initial,
     date:
       initial.date &&
@@ -56,6 +61,7 @@ export function ExperiencePage({
         ? initial.date
         : undefined,
   }));
+  const travelers = selection.travelers ?? rememberedTravelers;
   const cart = useCart();
   const editing = cart.items.find(
     (item) => item.id === initial.item && item.experienceId === id,
@@ -72,7 +78,7 @@ export function ExperiencePage({
       id,
       selection.date,
       selection.option,
-      selection.travelers,
+      travelers,
     ],
     enabled: !!detail.data,
     queryFn: async () => {
@@ -82,7 +88,7 @@ export function ExperiencePage({
         option_index: detail.data?.options[selection.option]
           ? selection.option
           : 0,
-        travelers: selection.travelers,
+        travelers,
       };
       let result = (await rpc("availability", args)) as unknown as Availability;
       if (!selection.date && result.next && result.next.date !== args.day)
@@ -108,11 +114,11 @@ export function ExperiencePage({
   const date = selection.date ?? a?.date ?? today();
   const option = p.options[selection.option] ? selection.option : 0;
   const slots =
-    a?.slots.filter((s) => s.remaining >= selection.travelers) ?? [];
+    a?.slots.filter((s) => s.remaining >= travelers) ?? [];
   const time = slots.some((s) => s.time === selection.time)
     ? selection.time
     : slots[0]?.time;
-  const chosen = { option, travelers: selection.travelers, date, time };
+  const chosen = { option, travelers, date, time };
   const back =
     "/experience/" +
     encodeURIComponent(id) +
@@ -126,6 +132,7 @@ export function ExperiencePage({
     }).toString();
   async function book(checkout = true) {
     if (!time || saving.current) return;
+    rememberTravelers(travelers);
     if (!session) {
       await navigate({ to: "/login", search: { returnTo: back } });
       return;
@@ -329,17 +336,19 @@ export function ExperiencePage({
                     type="number"
                     min="1"
                     max="12"
-                    value={selection.travelers}
-                    onChange={(e) =>
+                    value={travelers}
+                    onChange={(e) => {
+                      const nextTravelers = Math.max(
+                        1,
+                        Math.min(12, Math.floor(Number(e.target.value)) || 1),
+                      );
+                      rememberTravelers(nextTravelers);
                       setSelection({
                         ...selection,
-                        travelers: Math.max(
-                          1,
-                          Math.min(12, Math.floor(Number(e.target.value)) || 1),
-                        ),
+                        travelers: nextTravelers,
                         time: undefined,
-                      })
-                    }
+                      });
+                    }}
                   />
                 </Field>
               </div>
@@ -365,11 +374,11 @@ export function ExperiencePage({
             </FieldGroup>
             {availability.error && <Problem error={availability.error} />}
             <p className="flex items-center justify-between">
-              <span>Total · {selection.travelers} travelers</span>
+              <span>Total · {travelers} travelers</span>
               <strong>
                 {money(
                   (Math.round((p.options[option]?.price ?? 0) * 100) *
-                    selection.travelers) /
+                    travelers) /
                     100,
                 )}
               </strong>
