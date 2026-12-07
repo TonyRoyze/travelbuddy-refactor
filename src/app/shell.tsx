@@ -35,7 +35,7 @@ const items = [
   { to: "/inbox", label: "Inbox", icon: MessageCircle },
 ] as const;
 
-export function Brand() {
+function Brand() {
   return (
     <Link to="/" aria-label="UTrippers home" className="utrippers-brand">
       <img

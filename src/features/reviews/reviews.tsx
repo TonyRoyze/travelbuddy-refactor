@@ -6,7 +6,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { rpc } from "@/lib/supabase";
-import { Loading, NoResults, Problem } from "@/components/feedback";
+import { Loading, NoResults, Problem } from "@/components/custom-ui/feedback";
 
 type Review = {
   id: string;

@@ -11,7 +11,7 @@ export const attachmentTypes = [
   "video/mp4",
   "video/webm",
 ];
-export const MAX_ATTACHMENTS = 4;
+const MAX_ATTACHMENTS = 4;
 export function validateChatFiles(files: File[]) {
   if (files.length > MAX_ATTACHMENTS)
     return "Attach up to four files per message.";

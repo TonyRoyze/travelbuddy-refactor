@@ -121,7 +121,7 @@ export async function getApplication(accountId: string) {
   );
 }
 
-export interface AdminDecisionCredentials {
+interface AdminDecisionCredentials {
   vehiclePlateNormalized?: string | null;
   vehicleClass?: string | null;
   dlExpiresAt?: string | null;

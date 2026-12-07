@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const imageKinds = [
+const imageKinds = [
   "id-front",
   "id-back",
   "selfie",
@@ -55,7 +55,7 @@ export const jobSchema = z.object({
   images: z.record(z.string(), imageSchema),
 });
 export type VerificationJob = z.infer<typeof jobSchema>;
-export type ApplicationDetails = z.infer<typeof detailsSchema>;
+type ApplicationDetails = z.infer<typeof detailsSchema>;
 export const duplicateCheckSchema = z.object({
   duplicateNic: z.boolean(),
   duplicatePlate: z.boolean(),
@@ -67,41 +67,38 @@ export const providerModeSchema = z.enum([
   "option_a_inhouse",
   "option_b_hybrid",
 ]);
-export type VerificationMode = z.infer<typeof verificationModeSchema>;
 export type ProviderMode = z.infer<typeof providerModeSchema>;
 
-export const ruleOutcomeSchema = z.strictObject({
-  code: z.enum([
-    "QA-01",
-    "QA-02",
-    "QA-03",
-    "NIC-01",
-    "NIC-02",
-    "NIC-03",
-    "NIC-04",
-    "NIC-05",
-    "BIO-01",
-    "BIO-02",
-    "BIO-03",
-    "DL-01",
-    "DL-02",
-    "DL-03",
-    "DL-04",
-    "VEH-01",
-    "VEH-02",
-    "VEH-03",
-    "VEH-04",
-    "VEH-05",
-    "VEH-06",
-    "VEH-07",
-    "SYS-01",
-  ]),
-  status: z.enum(["pass", "amber", "red"]),
-  message: z.string(),
-  applicantMessage: z.string().optional(),
-  field: z.string().optional(),
-});
-export type RuleOutcome = z.infer<typeof ruleOutcomeSchema>;
+export type RuleOutcome = {
+  code:
+    | "QA-01"
+    | "QA-02"
+    | "QA-03"
+    | "NIC-01"
+    | "NIC-02"
+    | "NIC-03"
+    | "NIC-04"
+    | "NIC-05"
+    | "BIO-01"
+    | "BIO-02"
+    | "BIO-03"
+    | "DL-01"
+    | "DL-02"
+    | "DL-03"
+    | "DL-04"
+    | "VEH-01"
+    | "VEH-02"
+    | "VEH-03"
+    | "VEH-04"
+    | "VEH-05"
+    | "VEH-06"
+    | "VEH-07"
+    | "SYS-01";
+  status: "pass" | "amber" | "red";
+  message: string;
+  applicantMessage?: string;
+  field?: string;
+};
 export type DecisionBucket = "green" | "amber" | "red";
 export type LivenessStatus =
   "passed" | "spoof" | "failed" | "pending" | "unavailable";

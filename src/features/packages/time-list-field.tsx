@@ -1,6 +1,5 @@
-import { Plus } from "lucide-react";
+import { Plus, Trash } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { TrashIcon } from "@/components/custom-ui/trash-icon";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { TimePicker12 } from "@/components/custom-ui/time-picker";
 
@@ -51,7 +50,7 @@ export function TimeListField({
                   disabled={disabled}
                   onClick={() => onChange(times.filter((_, i) => i !== index))}
                 >
-                  <TrashIcon aria-hidden="true" />
+                  <Trash aria-hidden="true" />
                 </Button>
               )}
             </div>

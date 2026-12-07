@@ -132,18 +132,18 @@ export type OcrRunner = (
   signal?: AbortSignal,
 ) => Promise<string>;
 
-export interface OcrWord {
+interface OcrWord {
   text: string;
   conf: number;
   start: number;
   end: number;
 }
-export interface OcrLine {
+interface OcrLine {
   text: string;
   words: OcrWord[];
   confidence: number;
 }
-export interface ParsedOcr {
+interface ParsedOcr {
   lines: OcrLine[];
   text: string;
 }
@@ -156,7 +156,7 @@ const trimField = (value: string | null | undefined) => {
   return trimmed ? trimmed.slice(0, 240) : null;
 };
 
-export const runTesseractOcr: OcrRunner = (pngBuffer, config, signal) =>
+const runTesseractOcr: OcrRunner = (pngBuffer, config, signal) =>
   new Promise((resolve, reject) => {
     if (signal?.aborted) {
       reject(new ProviderRequestError());
@@ -318,7 +318,7 @@ function buildIsoDate(year: string, month: string, day: string): string | null {
   return isCalendarDate(iso) ? iso : null;
 }
 
-export function findDatesInText(value: string): DateMatch[] {
+function findDatesInText(value: string): DateMatch[] {
   const found: DateMatch[] = [];
   const patterns: Array<{
     re: RegExp;

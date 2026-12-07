@@ -29,12 +29,12 @@ const WIDTH_SPRING = { stiffness: 250, damping: 31 };
 const SWAY_SPRING = { stiffness: 200, damping: 24 };
 const ERROR_SPRING = { stiffness: 700, damping: 9 };
 
-export type DurationValue = {
+type DurationValue = {
   hours: number;
   minutes: number;
 };
 
-export type DurationPickerProps = Omit<
+type DurationPickerProps = Omit<
   React.ComponentProps<"div">,
   | "onChange"
   | "defaultValue"
@@ -437,4 +437,3 @@ function fieldText(
 }
 
 export { DurationPicker };
-export default DurationPicker;

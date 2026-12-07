@@ -18,7 +18,7 @@ export const buddyPackageQuery = (id: string) =>
     staleTime: 0,
     retry: false,
   });
-export type Reservation = {
+type Reservation = {
   date: string;
   time: string;
   option: number;

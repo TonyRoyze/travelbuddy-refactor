@@ -10,7 +10,7 @@ export type PushJob = {
   conversationId: string;
   messageId: string;
 };
-export type PushOutcome = "sent" | "retry" | "invalid" | "failed";
+type PushOutcome = "sent" | "retry" | "invalid" | "failed";
 export function classifyApnsResponse(
   status: number,
   reason?: string,

@@ -4,7 +4,7 @@ const schema = z.object({
   item: z.uuid(),
   fingerprint: z.string().optional(),
 });
-export type CheckoutAttempt = z.infer<typeof schema>;
+type CheckoutAttempt = z.infer<typeof schema>;
 type AttemptStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 export function readAttempt(
   key: string,

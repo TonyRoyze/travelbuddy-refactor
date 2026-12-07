@@ -1,12 +1,12 @@
 import { z } from "zod";
 import { date, today } from "@/lib/validation";
-export function addDays(value: string, days: number) {
+function addDays(value: string, days: number) {
   const d = new Date(value + "T12:00:00Z");
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
-export const dateSchema = date;
-export const timeSchema = z
+const dateSchema = date;
+const timeSchema = z
   .string()
   .trim()
   .regex(/^([01]\d|2[0-3]):[0-5]\d$/);
@@ -51,9 +51,4 @@ export function defaultSchedule(): PackageSchedule {
     weekdays: [1, 2, 3, 4, 5, 6],
     exceptions: [],
   };
-}
-export function readSchedule(raw: unknown) {
-  return raw && typeof raw === "object" && Object.keys(raw).length
-    ? scheduleSchema.parse(raw)
-    : defaultSchedule();
 }

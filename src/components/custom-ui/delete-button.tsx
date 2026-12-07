@@ -106,7 +106,7 @@ function Circle({
 }
 
 type Status = "idle" | "deleted" | "kept";
-export type DeleteButtonProps = Omit<
+type DeleteButtonProps = Omit<
   ComponentProps<"div">,
   "onAnimationStart" | "onDrag" | "onDragStart" | "onDragEnd"
 > & {
@@ -288,5 +288,3 @@ export function DeleteButton({
     </motion.div>
   );
 }
-
-export default DeleteButton;

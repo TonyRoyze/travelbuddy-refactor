@@ -6,7 +6,7 @@ A React + Vite application backed by the existing self-hosted Supabase instance.
 
 ## Production UI and branch
 
-The root Vite application now carries the UTrippers design from `bo-theme-preview/`: branding, illustrated day/night hero, search, category navigation, listing cards and footer. The former standalone preview was removed on this repository; build the production app from the repository root. The live Supabase catalog, authentication, booking, provider and LKR payment flows remain in the root application. Catalog items and destinations therefore reflect production data rather than the preview’s demo inventory.
+The root Vite application carries the UTrippers design: branding, illustrated day/night hero, search, category navigation, listing cards and footer. Build the production app from the repository root. The live Supabase catalog, authentication, booking, provider and LKR payment flows remain in the root application. Catalog items and destinations reflect production data.
 
 Production changes are reviewed against `dev`. The quality workflow runs for pull requests and pushes to `dev` and `main`; the image workflow publishes a root-app image on pushes to either branch. Images use the exact commit SHA. Publishing does not itself roll out Kubernetes: your deployment process must select the image for the final merged `tony/main` commit. A feature-branch push does not publish or deploy production.
 
@@ -73,7 +73,6 @@ Never use `supabase db reset` or remove Docker volumes on this shared instance.
 - `src/components/ui`: shadcn components using Base UI. `src/app/styles.css` contains theme tokens and base defaults; all page layouts and responsive styling use Tailwind utilities. The original TravelBuddy palette, system typography, branding, full-width home hero, card grids, and mobile navigation are retained.
 - `src/lib`: typed Supabase RPC client, query options, input validation, and small shared utilities.
 - `supabase`: additive SQL migrations, authorization/inventory tests, and the media signing function.
-- `prisma/documents/migrations`: historical migrations retained for compatibility. The new runtime does not use Prisma or Next.js.
 
 Use TanStack Query for remote data and React state for local interactions. New routes compose feature components rather than owning business logic. Add backend operations through narrow RPCs; transaction and authorization rules live in Postgres. Database response types are generated; feature types describe the public JSON contracts.
 

@@ -49,7 +49,7 @@ export function joinProfileTags(tags: string[], maxLength: number): string {
   return result.join(", ");
 }
 
-export const profileDetailsSchema = z.object({
+const profileDetailsSchema = z.object({
   displayCurrency: z.enum(currencies).default("LKR"),
   bio: z.string().trim().max(500),
   homeBase: z.string().trim().max(120),

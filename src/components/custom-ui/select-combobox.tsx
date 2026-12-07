@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
-export interface SelectComboboxOption {
+interface SelectComboboxOption {
   value: string;
   label: string;
   disabled?: boolean;

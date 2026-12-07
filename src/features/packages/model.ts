@@ -1,8 +1,6 @@
 import { z } from "zod";
 import { defaultSchedule, scheduleSchema } from "./schedule-model";
 
-export const MAX_CLIP_BYTES = 25 * 1024 * 1024;
-export const MAX_CLIP_SECONDS = 60;
 export const mediaUrl = (id: string) => `/api/media/${id}`;
 const line = z.string().trim().max(240);
 export const packageEditorSchema = z

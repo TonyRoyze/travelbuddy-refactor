@@ -30,8 +30,8 @@ import { evaluateVehicleRules, normalizePlate } from "./vehicle";
 
 const pipelineVersion = "1";
 export const submissionLimit = 5;
-export const spoofReviewThreshold = 3;
-export type Images = Partial<Record<ImageKind, ImageInspection>>;
+const spoofReviewThreshold = 3;
+type Images = Partial<Record<ImageKind, ImageInspection>>;
 
 export interface RuleEngineInput {
   job: VerificationJob;

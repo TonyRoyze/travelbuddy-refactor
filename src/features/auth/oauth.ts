@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { safeReturn } from "@/lib/validation";
 
-export const NATIVE_AUTH_CALLBACK = "com.travelbuddy.app://auth/callback";
+const NATIVE_AUTH_CALLBACK = "com.travelbuddy.app://auth/callback";
 
 export function authCallbackUrl(
   origin: string,

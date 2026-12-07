@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const peopleRoleFilters = ["everyone", "buddies", "travelers"] as const;
+const peopleRoleFilters = ["everyone", "buddies", "travelers"] as const;
 export type PeopleRoleFilter = (typeof peopleRoleFilters)[number];
 
 export const peopleSearchSchema = z.object({

@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-export const md5 = (value: string) =>
+const md5 = (value: string) =>
   createHash("md5").update(value).digest("hex").toUpperCase();
 export function checkoutHash(
   merchant: string,

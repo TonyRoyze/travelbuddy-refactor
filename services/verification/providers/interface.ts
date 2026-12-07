@@ -1,7 +1,7 @@
 import type { DocumentSlot, LivenessStatus, ProviderMode } from "../types";
 import type { DocumentExtraction } from "./ocr";
 
-export interface LivenessSession {
+interface LivenessSession {
   sessionId: string;
   authToken: string;
   expiresInSeconds: number;

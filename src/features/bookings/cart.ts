@@ -2,7 +2,7 @@ import { z } from "zod";
 import { date } from "@/lib/validation";
 import type { Experience, Availability } from "@/features/catalog/types";
 
-export const cartItemSchema = z.object({
+const cartItemSchema = z.object({
   id: z.uuid(),
   experienceId: z.string().min(1).max(80),
   option: z.number().int().min(0).max(7),

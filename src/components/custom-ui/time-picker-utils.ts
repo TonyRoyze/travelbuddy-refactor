@@ -1,7 +1,7 @@
 export type TimePickerType = "minutes" | "12hours";
 export type Period = "AM" | "PM";
 
-export function display12HourValue(hours: number) {
+function display12HourValue(hours: number) {
   const value = hours % 12 || 12;
   return String(value).padStart(2, "0");
 }
@@ -12,7 +12,7 @@ export function getDateByType(date: Date, type: TimePickerType) {
     : display12HourValue(date.getHours());
 }
 
-export function getValidNumber(value: string, max: number, min = 0) {
+function getValidNumber(value: string, max: number, min = 0) {
   const number = Number.parseInt(value, 10);
   if (Number.isNaN(number)) return String(min).padStart(2, "0");
   return String(Math.min(max, Math.max(min, number))).padStart(2, "0");
