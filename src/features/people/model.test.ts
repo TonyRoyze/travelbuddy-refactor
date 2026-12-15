@@ -9,6 +9,7 @@ describe("people search and filter model", () => {
       location: "",
       language: "",
       page: 1,
+      view: "list",
     });
 
     expect(
@@ -18,6 +19,7 @@ describe("people search and filter model", () => {
         location: " Ella ",
         language: " English ",
         page: "3",
+        view: "map",
       }),
     ).toEqual({
       role: "buddies",
@@ -25,12 +27,14 @@ describe("people search and filter model", () => {
       location: "Ella",
       language: "English",
       page: 3,
+      view: "map",
     });
 
     expect(
       peopleSearchSchema.parse({
         role: "admins",
         page: -4,
+        view: "invalid",
       }),
     ).toEqual({
       role: "everyone",
@@ -38,6 +42,7 @@ describe("people search and filter model", () => {
       location: "",
       language: "",
       page: 1,
+      view: "list",
     });
   });
 

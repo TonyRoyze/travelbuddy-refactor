@@ -90,6 +90,7 @@ export type Database = {
       catalog: { Args: { filters?: Json }; Returns: Json }
       checkout: { Args: { input: Json }; Returns: Json }
       claim_payment_refund: { Args: never; Returns: Json }
+      clear_account_map_pin: { Args: never; Returns: undefined }
       commit_package_upload: {
         Args: { actor_id: string; input: Json }
         Returns: string
@@ -120,6 +121,8 @@ export type Database = {
       }
       nearby_areas: { Args: never; Returns: Json }
       nearby_live: { Args: { area_name: string }; Returns: Json }
+      nearby_people: { Args: { filters?: Json }; Returns: Json }
+      my_map_pin: { Args: never; Returns: Json }
       onboard: {
         Args: {
           account_type: string
@@ -140,6 +143,7 @@ export type Database = {
         Args: { input: Json; package_id?: string }
         Returns: Json
       }
+      save_account_map_pin: { Args: { input: Json }; Returns: Json }
       save_meeting_point: { Args: { input: Json }; Returns: Json }
       save_profile: {
         Args: { expected_revision: number; input: Json }

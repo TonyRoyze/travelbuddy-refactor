@@ -9,6 +9,7 @@ export const peopleSearchSchema = z.object({
   location: z.string().trim().max(120).catch(""),
   language: z.string().trim().max(60).catch(""),
   page: z.coerce.number().int().min(1).max(1000).catch(1),
+  view: z.enum(["list", "map"]).catch("list"),
 });
 
 export type PeopleSearchFilters = z.infer<typeof peopleSearchSchema>;
@@ -28,6 +29,29 @@ export interface PersonSummary {
   yearsExperience: number | null;
   online: boolean;
   packagesCount: number;
+}
+
+export interface AreaCoordinates {
+  latitude: number;
+  longitude: number;
+}
+
+export interface PersonPin extends AreaCoordinates {
+  area: string;
+  source: "pin" | "meeting_point";
+}
+
+export interface NearbyPersonSummary extends PersonSummary {
+  pin: PersonPin | null;
+}
+
+export interface AccountMapPinInput extends AreaCoordinates {
+  area: string;
+  visible: boolean;
+}
+
+export interface AccountMapPin extends AccountMapPinInput {
+  updatedAt: string;
 }
 
 export interface PeopleSearchResult {

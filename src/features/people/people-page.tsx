@@ -1,10 +1,12 @@
-import { useState, type FormEvent } from "react";
+import { lazy, Suspense, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowRight,
   Compass,
   Globe,
+  List,
+  Map as MapIcon,
   MapPin,
   Search,
   Sparkles,
@@ -28,6 +30,10 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Loading, NoResults, Problem } from "@/components/custom-ui/feedback";
 import { cn } from "@/lib/utils";
 
+const PeopleMap = lazy(() =>
+  import("./people-map").then(({ PeopleMap }) => ({ default: PeopleMap })),
+);
+
 const roleOptions: Array<{ value: PeopleRoleFilter; label: string }> = [
   { value: "everyone", label: "Everyone" },
   { value: "buddies", label: "Local Buddies" },
@@ -37,7 +43,10 @@ const roleOptions: Array<{ value: PeopleRoleFilter; label: string }> = [
 export function PeoplePage({ filters }: { filters: PeopleSearchFilters }) {
   const navigate = useNavigate();
   const [formKey, setFormKey] = useState(0);
-  const query = useQuery(peopleSearchQuery(filters));
+  const query = useQuery({
+    ...peopleSearchQuery(filters),
+    enabled: filters.view === "list",
+  });
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -48,6 +57,7 @@ export function PeoplePage({ filters }: { filters: PeopleSearchFilters }) {
       location: String(form.get("location") ?? ""),
       language: String(form.get("language") ?? ""),
       page: 1,
+      view: filters.view,
     });
     void navigate({ to: "/people", search: next });
   }
@@ -56,11 +66,11 @@ export function PeoplePage({ filters }: { filters: PeopleSearchFilters }) {
     setFormKey((value) => value + 1);
     void navigate({
       to: "/people",
-      search: peopleSearchSchema.parse({ role: filters.role }),
+      search: peopleSearchSchema.parse({ role: filters.role, view: filters.view }),
     });
   }
 
-  const counts = query.data?.counts;
+  const counts = filters.view === "list" ? query.data?.counts : undefined;
   const items = query.data?.items ?? [];
   const hasActiveCriteria = !!(filters.q || filters.location || filters.language);
 
@@ -103,12 +113,9 @@ export function PeoplePage({ filters }: { filters: PeopleSearchFilters }) {
         </div>
       </div>
 
-      <div
-        role="group"
-        aria-label="Filter people by role"
-        className="flex flex-wrap gap-2"
-      >
-        {roleOptions.map((option) => {
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div role="group" aria-label="Filter people by role" className="flex flex-wrap gap-2">
+          {roleOptions.map((option) => {
           const active = filters.role === option.value;
           const count = counts?.[option.value];
           return (
@@ -139,11 +146,30 @@ export function PeoplePage({ filters }: { filters: PeopleSearchFilters }) {
               )}
             </Button>
           );
-        })}
+          })}
+        </div>
+        <div role="group" aria-label="People view" className="inline-flex gap-1 rounded-lg border bg-muted/40 p-1">
+          {([
+            { view: "list", label: "List", Icon: List },
+            { view: "map", label: "Map", Icon: MapIcon },
+          ] as const).map(({ view, label, Icon }) => (
+            <Button
+              key={view}
+              type="button"
+              size="sm"
+              variant={filters.view === view ? "default" : "ghost"}
+              aria-pressed={filters.view === view}
+              onClick={() => void navigate({ to: "/people", search: { ...filters, view } })}
+            >
+              <Icon aria-hidden="true" />
+              {label}
+            </Button>
+          ))}
+        </div>
       </div>
 
       <form
-        key={`${JSON.stringify(filters)}:${formKey}`}
+        key={JSON.stringify([filters.role, filters.q, filters.location, filters.language, filters.page, formKey])}
         onSubmit={submit}
         className="grid items-end gap-4 rounded-xl border bg-card p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
       >
@@ -193,7 +219,11 @@ export function PeoplePage({ filters }: { filters: PeopleSearchFilters }) {
         </div>
       </form>
 
-      {query.isPending ? (
+      {filters.view === "map" ? (
+        <Suspense fallback={<Loading />}>
+          <PeopleMap filters={filters} />
+        </Suspense>
+      ) : query.isPending ? (
         <Loading />
       ) : query.error ? (
         <div className="flex flex-col gap-3">
