@@ -26,6 +26,14 @@ export type Database = {
       delete_trip: { Args: { trip_id: string }; Returns: undefined }
       add_trip_item: { Args: { trip_id: string; input: Json }; Returns: Json }
       remove_trip_item: { Args: { item_id: string }; Returns: undefined }
+      supplier_partners: { Args: never; Returns: Json }
+      save_supplier_partner: { Args: { input: Json; partner_id?: string | null }; Returns: Json }
+      delete_supplier_partner: { Args: { partner_id: string }; Returns: undefined }
+      link_package_partner: {
+        Args: { package_id: string; partner_id: string; role_label?: string; cost_lkr?: number }
+        Returns: Json
+      }
+      unlink_package_partner: { Args: { link_id: string }; Returns: undefined }
       buddy_application_status: { Args: never; Returns: Json }
       submit_buddy_application: { Args: { application: Json; images: Json }; Returns: Json }
       request_buddy_manual_review: { Args: never; Returns: Json }

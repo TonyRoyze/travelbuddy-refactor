@@ -5,6 +5,7 @@ import {
   CalendarDays,
   MapPinned,
   ClipboardList,
+  Handshake,
   Settings,
   MessageCircle,
   ShieldCheck,
@@ -80,6 +81,7 @@ export function AccountOverview({
       | "/account/security"
       | "/account/dashboard"
       | "/account/packages"
+      | "/account/partners"
       | "/account/profile"
       | "/admin/verifications";
     icon: typeof ShieldCheck;
@@ -202,6 +204,22 @@ export function AccountOverview({
         },
       ]
     : travellerLinks;
+  if (buddy || admin) {
+    const packagesIndex = accountLinks.findIndex(
+      (item) => item.to === "/account/packages",
+    );
+    accountLinks.splice(
+      buddy && packagesIndex >= 0 ? packagesIndex + 1 : 0,
+      0,
+      {
+        kind: "link",
+        to: "/account/partners",
+        icon: Handshake,
+        label: "Suppliers & partners",
+        description: "Manage contacts, commissions and package assignments",
+      },
+    );
+  }
   const verificationItem: AccountActionItem | null = onOpenBuddyVerification
     ? {
         kind: "action",
@@ -274,7 +292,8 @@ export function AccountOverview({
                 </p>
               )}
               {a.profileDetails.currentLocation &&
-                a.profileDetails.currentLocation !== a.profileDetails.homeBase && (
+                a.profileDetails.currentLocation !==
+                  a.profileDetails.homeBase && (
                   <p className="text-xs text-muted-foreground">
                     Currently in {a.profileDetails.currentLocation}
                   </p>
@@ -332,7 +351,10 @@ export function AccountOverview({
                       {item.description}
                     </span>
                   </span>
-                  <ChevronRight className="size-5 shrink-0" aria-hidden="true" />
+                  <ChevronRight
+                    className="size-5 shrink-0"
+                    aria-hidden="true"
+                  />
                 </>
               );
               return item.kind === "link" ? (

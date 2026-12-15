@@ -30,6 +30,7 @@ import { Route as ExperienceIdRouteImport } from './routes/experience.$id'
 import { Route as TravelerIdRouteImport } from './routes/traveler.$id'
 import { Route as AuthenticatedAccountIndexRouteImport } from './routes/_authenticated.account.index'
 import { Route as AuthenticatedAccountDashboardRouteImport } from './routes/_authenticated.account.dashboard'
+import { Route as AuthenticatedAccountPartnersRouteImport } from './routes/_authenticated.account.partners'
 import { Route as AuthenticatedAccountProfileRouteImport } from './routes/_authenticated.account.profile'
 import { Route as AuthenticatedAccountReviewsRouteImport } from './routes/_authenticated.account.reviews'
 import { Route as AuthenticatedAccountSecurityRouteImport } from './routes/_authenticated.account.security'
@@ -149,6 +150,12 @@ const AuthenticatedAccountDashboardRoute =
     path: '/account/dashboard',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedAccountPartnersRoute =
+  AuthenticatedAccountPartnersRouteImport.update({
+    id: '/account/partners',
+    path: '/account/partners',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedAccountProfileRoute =
   AuthenticatedAccountProfileRouteImport.update({
     id: '/account/profile',
@@ -241,6 +248,7 @@ export interface FileRoutesByFullPath {
   '/experience/$id': typeof ExperienceIdRoute
   '/traveler/$id': typeof TravelerIdRoute
   '/account/dashboard': typeof AuthenticatedAccountDashboardRoute
+  '/account/partners': typeof AuthenticatedAccountPartnersRoute
   '/account/profile': typeof AuthenticatedAccountProfileRoute
   '/account/reviews': typeof AuthenticatedAccountReviewsRoute
   '/account/security': typeof AuthenticatedAccountSecurityRoute
@@ -275,6 +283,7 @@ export interface FileRoutesByTo {
   '/experience/$id': typeof ExperienceIdRoute
   '/traveler/$id': typeof TravelerIdRoute
   '/account/dashboard': typeof AuthenticatedAccountDashboardRoute
+  '/account/partners': typeof AuthenticatedAccountPartnersRoute
   '/account/profile': typeof AuthenticatedAccountProfileRoute
   '/account/reviews': typeof AuthenticatedAccountReviewsRoute
   '/account/security': typeof AuthenticatedAccountSecurityRoute
@@ -311,6 +320,7 @@ export interface FileRoutesById {
   '/experience/$id': typeof ExperienceIdRoute
   '/traveler/$id': typeof TravelerIdRoute
   '/_authenticated/account/dashboard': typeof AuthenticatedAccountDashboardRoute
+  '/_authenticated/account/partners': typeof AuthenticatedAccountPartnersRoute
   '/_authenticated/account/profile': typeof AuthenticatedAccountProfileRoute
   '/_authenticated/account/reviews': typeof AuthenticatedAccountReviewsRoute
   '/_authenticated/account/security': typeof AuthenticatedAccountSecurityRoute
@@ -347,6 +357,7 @@ export interface FileRouteTypes {
     | '/experience/$id'
     | '/traveler/$id'
     | '/account/dashboard'
+    | '/account/partners'
     | '/account/profile'
     | '/account/reviews'
     | '/account/security'
@@ -381,6 +392,7 @@ export interface FileRouteTypes {
     | '/experience/$id'
     | '/traveler/$id'
     | '/account/dashboard'
+    | '/account/partners'
     | '/account/profile'
     | '/account/reviews'
     | '/account/security'
@@ -416,6 +428,7 @@ export interface FileRouteTypes {
     | '/experience/$id'
     | '/traveler/$id'
     | '/_authenticated/account/dashboard'
+    | '/_authenticated/account/partners'
     | '/_authenticated/account/profile'
     | '/_authenticated/account/reviews'
     | '/_authenticated/account/security'
@@ -597,6 +610,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAccountDashboardRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/account/partners': {
+      id: '/_authenticated/account/partners'
+      path: '/account/partners'
+      fullPath: '/account/partners'
+      preLoaderRoute: typeof AuthenticatedAccountPartnersRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/account/profile': {
       id: '/_authenticated/account/profile'
       path: '/account/profile'
@@ -691,6 +711,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedInboxRoute: typeof AuthenticatedInboxRoute
   AuthenticatedTripsRoute: typeof AuthenticatedTripsRoute
   AuthenticatedAccountDashboardRoute: typeof AuthenticatedAccountDashboardRoute
+  AuthenticatedAccountPartnersRoute: typeof AuthenticatedAccountPartnersRoute
   AuthenticatedAccountProfileRoute: typeof AuthenticatedAccountProfileRoute
   AuthenticatedAccountReviewsRoute: typeof AuthenticatedAccountReviewsRoute
   AuthenticatedAccountSecurityRoute: typeof AuthenticatedAccountSecurityRoute
@@ -713,6 +734,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedInboxRoute: AuthenticatedInboxRoute,
   AuthenticatedTripsRoute: AuthenticatedTripsRoute,
   AuthenticatedAccountDashboardRoute: AuthenticatedAccountDashboardRoute,
+  AuthenticatedAccountPartnersRoute: AuthenticatedAccountPartnersRoute,
   AuthenticatedAccountProfileRoute: AuthenticatedAccountProfileRoute,
   AuthenticatedAccountReviewsRoute: AuthenticatedAccountReviewsRoute,
   AuthenticatedAccountSecurityRoute: AuthenticatedAccountSecurityRoute,
