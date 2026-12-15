@@ -7,6 +7,7 @@ import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import {
   Home,
   Compass,
+  MapPinned,
   CalendarDays,
   MessageCircle,
   UserRound,
@@ -97,6 +98,7 @@ export function Shell() {
   const desktopNavItems = [
     ...navItems.slice(0, 2),
     { to: "/people" as const, label: "People", icon: UsersRound },
+    { to: "/trips" as const, label: "Trips", icon: MapPinned },
     ...navItems.slice(2),
   ];
   const auth = [
@@ -120,7 +122,9 @@ export function Shell() {
           ? pathname === "/people" ||
             pathname.startsWith("/traveler/") ||
             pathname.startsWith("/buddy/")
-          : pathname.startsWith(to);
+          : to === "/trips"
+            ? pathname === "/trips" || pathname === "/trips/"
+            : pathname.startsWith(to);
 
   return (
     <div

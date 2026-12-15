@@ -1,3 +1,4 @@
+import { SaveToTripButton } from "@/features/trips/save-to-trip-button";
 import { useMoney } from "@/features/currency/currency-provider";
 import { Link } from "@tanstack/react-router";
 import { MapPin, Star, CheckCircle2, Clock, ArrowRight } from "lucide-react";
@@ -15,7 +16,7 @@ export function ExperienceCard({
 }) {
   const money = useMoney();
   return (
-    <article className="experience-card group flex flex-col rounded-2xl border border-border/80 bg-card overflow-hidden shadow-xs hover:shadow-md transition-all duration-200">
+    <article className="experience-card group relative flex flex-col rounded-2xl border border-border/80 bg-card overflow-hidden shadow-xs hover:shadow-md transition-all duration-200">
       {/* Photo with badges */}
       <Link
         to="/experience/$id"
@@ -46,6 +47,8 @@ export function ExperienceCard({
           )}
         </div>
       </Link>
+
+      <SaveToTripButton experience={p} compact />
 
       {/* Card Body */}
       <div className="experience-card-body flex flex-1 flex-col p-4 sm:p-5">

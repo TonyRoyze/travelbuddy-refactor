@@ -21,6 +21,7 @@ import { Route as AuthenticatedBookingsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedCartRouteImport } from './routes/_authenticated.cart'
 import { Route as AuthenticatedCheckoutRouteImport } from './routes/_authenticated.checkout'
 import { Route as AuthenticatedInboxRouteImport } from './routes/_authenticated.inbox'
+import { Route as AuthenticatedTripsRouteImport } from './routes/_authenticated.trips'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as BuddyIdRouteImport } from './routes/buddy.$id'
 import { Route as DestinationsSlugRouteImport } from './routes/destinations.$slug'
@@ -98,6 +99,11 @@ const AuthenticatedCheckoutRoute = AuthenticatedCheckoutRouteImport.update({
 const AuthenticatedInboxRoute = AuthenticatedInboxRouteImport.update({
   id: '/inbox',
   path: '/inbox',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedTripsRoute = AuthenticatedTripsRouteImport.update({
+  id: '/trips',
+  path: '/trips',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
@@ -221,6 +227,7 @@ export interface FileRoutesByFullPath {
   '/cart': typeof AuthenticatedCartRoute
   '/checkout': typeof AuthenticatedCheckoutRoute
   '/inbox': typeof AuthenticatedInboxRoute
+  '/trips': typeof AuthenticatedTripsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/buddy/$id': typeof BuddyIdRoute
   '/destinations/$slug': typeof DestinationsSlugRoute
@@ -253,6 +260,7 @@ export interface FileRoutesByTo {
   '/cart': typeof AuthenticatedCartRoute
   '/checkout': typeof AuthenticatedCheckoutRoute
   '/inbox': typeof AuthenticatedInboxRoute
+  '/trips': typeof AuthenticatedTripsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/buddy/$id': typeof BuddyIdRoute
   '/destinations/$slug': typeof DestinationsSlugRoute
@@ -287,6 +295,7 @@ export interface FileRoutesById {
   '/_authenticated/cart': typeof AuthenticatedCartRoute
   '/_authenticated/checkout': typeof AuthenticatedCheckoutRoute
   '/_authenticated/inbox': typeof AuthenticatedInboxRoute
+  '/_authenticated/trips': typeof AuthenticatedTripsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/buddy/$id': typeof BuddyIdRoute
   '/destinations/$slug': typeof DestinationsSlugRoute
@@ -321,6 +330,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/inbox'
+    | '/trips'
     | '/auth/callback'
     | '/buddy/$id'
     | '/destinations/$slug'
@@ -353,6 +363,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/inbox'
+    | '/trips'
     | '/auth/callback'
     | '/buddy/$id'
     | '/destinations/$slug'
@@ -386,6 +397,7 @@ export interface FileRouteTypes {
     | '/_authenticated/cart'
     | '/_authenticated/checkout'
     | '/_authenticated/inbox'
+    | '/_authenticated/trips'
     | '/auth/callback'
     | '/buddy/$id'
     | '/destinations/$slug'
@@ -507,6 +519,13 @@ declare module '@tanstack/react-router' {
       path: '/inbox'
       fullPath: '/inbox'
       preLoaderRoute: typeof AuthenticatedInboxRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/trips': {
+      id: '/_authenticated/trips'
+      path: '/trips'
+      fullPath: '/trips'
+      preLoaderRoute: typeof AuthenticatedTripsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/auth/callback': {
@@ -650,6 +669,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedCartRoute: typeof AuthenticatedCartRoute
   AuthenticatedCheckoutRoute: typeof AuthenticatedCheckoutRoute
   AuthenticatedInboxRoute: typeof AuthenticatedInboxRoute
+  AuthenticatedTripsRoute: typeof AuthenticatedTripsRoute
   AuthenticatedAccountDashboardRoute: typeof AuthenticatedAccountDashboardRoute
   AuthenticatedAccountProfileRoute: typeof AuthenticatedAccountProfileRoute
   AuthenticatedAccountReviewsRoute: typeof AuthenticatedAccountReviewsRoute
@@ -671,6 +691,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedCartRoute: AuthenticatedCartRoute,
   AuthenticatedCheckoutRoute: AuthenticatedCheckoutRoute,
   AuthenticatedInboxRoute: AuthenticatedInboxRoute,
+  AuthenticatedTripsRoute: AuthenticatedTripsRoute,
   AuthenticatedAccountDashboardRoute: AuthenticatedAccountDashboardRoute,
   AuthenticatedAccountProfileRoute: AuthenticatedAccountProfileRoute,
   AuthenticatedAccountReviewsRoute: AuthenticatedAccountReviewsRoute,

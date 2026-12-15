@@ -21,6 +21,11 @@ export type Database = {
       finish_message_push: { Args: { job_id: string; lease_id: string; outcome: string }; Returns: undefined }
 
       account: { Args: never; Returns: Json }
+      trips: { Args: never; Returns: Json }
+      save_trip: { Args: { input: Json; trip_id?: string | null }; Returns: Json }
+      delete_trip: { Args: { trip_id: string }; Returns: undefined }
+      add_trip_item: { Args: { trip_id: string; input: Json }; Returns: Json }
+      remove_trip_item: { Args: { item_id: string }; Returns: undefined }
       buddy_application_status: { Args: never; Returns: Json }
       submit_buddy_application: { Args: { application: Json; images: Json }; Returns: Json }
       request_buddy_manual_review: { Args: never; Returns: Json }

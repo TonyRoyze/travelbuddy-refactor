@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import {
   BadgeCheck,
   CalendarDays,
+  MapPinned,
   Settings,
   MessageCircle,
   ShieldCheck,
@@ -69,6 +70,7 @@ export function AccountOverview({
     kind: "link";
     to:
       | "/bookings"
+      | "/trips"
       | "/cart"
       | "/inbox"
       | "/account/reviews"
@@ -92,7 +94,15 @@ export function AccountOverview({
   };
   type AccountMenuItem = AccountLinkItem | AccountActionItem;
 
+  const tripPlanner: AccountLinkItem = {
+    kind: "link",
+    to: "/trips",
+    icon: MapPinned,
+    label: "Trip planner",
+    description: "Save experiences and plan your days and budget",
+  };
   const travellerLinks: AccountLinkItem[] = [
+    tripPlanner,
     {
       kind: "link",
       to: "/bookings",
@@ -146,6 +156,7 @@ export function AccountOverview({
           label: "Bookings & conversations",
           description: "Guest reservations, arrivals and your traveler inbox",
         },
+        tripPlanner,
         {
           kind: "link",
           to: "/account/packages",

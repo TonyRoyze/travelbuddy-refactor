@@ -1,3 +1,4 @@
+import { SaveToTripButton } from "@/features/trips/save-to-trip-button";
 import { DatePicker } from "@/components/custom-ui/date-picker";
 import { useMoney } from "@/features/currency/currency-provider";
 import {
@@ -463,6 +464,7 @@ export function ExperiencePage({
               <Send data-icon="inline-start" />
               Share in chat
             </Button>
+            <SaveToTripButton experience={p} returnTo={back} />
             <p className="text-sm text-muted-foreground">
               Ask your host a question before confirming. Your selection stays
               with you. Chatting does not reserve places.
