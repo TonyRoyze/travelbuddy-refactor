@@ -14,6 +14,8 @@ import { Media } from "@/features/catalog/media";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Problem, Loading, NoResults } from "@/components/custom-ui/feedback";
+import { BookingLocalGuideAddon } from "./local-guide-addon";
+import { bookingGuideAddonsQuery } from "./queries";
 import type { Booking } from "./types";
 
 type HistoryFilter = "all" | "upcoming" | "completed" | "cancelled";
@@ -53,6 +55,7 @@ function SignedInBookingsPage({
 }) {
   const money = useMoney();
   const query = useQuery(bookingsQuery());
+  const guideAddons = useQuery(bookingGuideAddonsQuery());
   const client = useQueryClient();
   const navigate = useNavigate();
   const [confirmCancel, setConfirmCancel] = useState<string>();
@@ -76,6 +79,9 @@ function SignedInBookingsPage({
   });
   if (query.isPending) return <Loading />;
   if (query.error) return <Problem error={query.error} />;
+  const guideAddonByBooking = new Map(
+    guideAddons.data?.map((addon) => [addon.bookingId, addon]),
+  );
   const confirmed =
     confirmation && id ? query.data.find((b) => b.id === id) : undefined;
   const accountBookings = confirmed
@@ -182,6 +188,14 @@ function SignedInBookingsPage({
       )}
       {cancel.error && <Problem error={cancel.error} />}
       {chat.error && <Problem error={chat.error} />}
+      {guideAddons.error && rows.length > 0 && (
+        <Problem error={guideAddons.error} />
+      )}
+      {guideAddons.isPending && rows.length > 0 && (
+        <p role="status" className="mb-3 text-sm text-muted-foreground">
+          Loading local guide add-ons…
+        </p>
+      )}
       <div className="flex flex-col gap-5">
         {rows.length === 0 ? (
           <NoResults
@@ -263,6 +277,12 @@ function SignedInBookingsPage({
                   >
                     Complete payment
                   </Link>
+                )}
+                {guideAddons.data && (
+                  <BookingLocalGuideAddon
+                    booking={b}
+                    addon={guideAddonByBooking.get(b.id)}
+                  />
                 )}
                 <div className="flex flex-wrap gap-3">
                   {historyMode && b.status === "Completed" && (

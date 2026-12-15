@@ -67,6 +67,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      attach_booking_guide: {
+        Args: { booking_id: string; guide_id: string; notes?: string }
+        Returns: Json
+      }
       availability: {
         Args: {
           day: string
@@ -76,11 +80,13 @@ export type Database = {
         }
         Returns: Json
       }
+      available_local_guides: { Args: { destination?: string }; Returns: Json }
       begin_payment: {
         Args: { actor_id: string; order_id: string }
         Returns: Json
       }
       booking_chat: { Args: { booking_id: string }; Returns: string }
+      booking_guide_addons: { Args: never; Returns: Json }
       bookings: { Args: never; Returns: Json }
       buddy_package: { Args: { package_id: string }; Returns: Json }
       buddy_packages: { Args: never; Returns: Json }
@@ -139,6 +145,7 @@ export type Database = {
       provider_heartbeat: { Args: never; Returns: Json }
       review_dashboard: { Args: never; Returns: Json }
       experience_reviews: { Args: { package_id: string }; Returns: Json }
+      remove_booking_guide: { Args: { booking_id: string }; Returns: undefined }
       save_buddy_package: {
         Args: { input: Json; package_id?: string }
         Returns: Json
