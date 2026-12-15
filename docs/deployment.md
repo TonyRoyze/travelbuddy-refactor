@@ -86,7 +86,7 @@ Rebuild and distribute the native app as well as rolling out the server image. W
 
 ## Buddy applications & automated verification
 
-Apply the buddy application and verification automation migrations (`20261119090000_buddy_applications.sql`, `20261120120000_existing_buddy_face_review.sql`, and `20261128090000_buddy_verification_automation.sql`) with `pnpm db:migrate` before rolling out the app. The signup compresses large uploads client-side and sends images to the existing Supabase Data API in a single request. Allow at least 26 MiB per request on the Supabase gateway path for the maximum nine 2 MiB images after base64 encoding and JSON overhead. Test with sample documents through the deployed gateway before accepting real applications.
+Apply the buddy application and verification automation migrations (`20261119090000_buddy_applications.sql` and `20261128090000_buddy_verification_automation.sql`) with `pnpm db:migrate` before rolling out the app. The signup compresses large uploads client-side and sends images to the existing Supabase Data API in a single request. Allow at least 26 MiB per request on the Supabase gateway path for the maximum nine 2 MiB images after base64 encoding and JSON overhead. Test with sample documents through the deployed gateway before accepting real applications.
 
 ### Automated verification service (`services/verification/`)
 
