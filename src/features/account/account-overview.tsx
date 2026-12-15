@@ -4,6 +4,7 @@ import {
   BadgeCheck,
   CalendarDays,
   MapPinned,
+  ClipboardList,
   Settings,
   MessageCircle,
   ShieldCheck,
@@ -71,6 +72,7 @@ export function AccountOverview({
     to:
       | "/bookings"
       | "/trips"
+      | "/plans"
       | "/cart"
       | "/inbox"
       | "/account/reviews"
@@ -101,6 +103,15 @@ export function AccountOverview({
     label: "Trip planner",
     description: "Save experiences and plan your days and budget",
   };
+  const plansLink: AccountLinkItem = {
+    kind: "link",
+    to: "/plans",
+    icon: ClipboardList,
+    label: "Traveler plans",
+    description: buddy
+      ? "Find travelers looking for a local buddy"
+      : "Post a trip and manage your requests for local buddies",
+  };
   const travellerLinks: AccountLinkItem[] = [
     tripPlanner,
     {
@@ -110,6 +121,7 @@ export function AccountOverview({
       label: "Your bookings",
       description: "Your upcoming discoveries and past experiences",
     },
+    plansLink,
     {
       kind: "link",
       to: "/cart",
@@ -157,6 +169,7 @@ export function AccountOverview({
           description: "Guest reservations, arrivals and your traveler inbox",
         },
         tripPlanner,
+        plansLink,
         {
           kind: "link",
           to: "/account/packages",

@@ -173,6 +173,10 @@ export type Database = {
         Args: { booking_id: string; body: string; rating: number }
         Returns: Json
       }
+      traveler_plans: { Args: { filters?: Json }; Returns: Json }
+      create_traveler_plan: { Args: { input: Json }; Returns: Json }
+      update_traveler_plan_status: { Args: { plan_id: string; next_status: string }; Returns: Json }
+      delete_traveler_plan: { Args: { plan_id: string }; Returns: undefined }
       traveler_profile: { Args: { profile_id: string }; Returns: Json }
     }
     Enums: {

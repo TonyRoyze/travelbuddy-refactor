@@ -8,6 +8,7 @@ import {
   Home,
   Compass,
   MapPinned,
+  ClipboardList,
   CalendarDays,
   MessageCircle,
   UserRound,
@@ -99,6 +100,7 @@ export function Shell() {
     ...navItems.slice(0, 2),
     { to: "/people" as const, label: "People", icon: UsersRound },
     { to: "/trips" as const, label: "Trips", icon: MapPinned },
+    { to: "/plans" as const, label: "Plans", icon: ClipboardList },
     ...navItems.slice(2),
   ];
   const auth = [
@@ -124,7 +126,9 @@ export function Shell() {
             pathname.startsWith("/buddy/")
           : to === "/trips"
             ? pathname === "/trips" || pathname === "/trips/"
-            : pathname.startsWith(to);
+            : to === "/plans"
+              ? pathname === "/plans" || pathname === "/plans/"
+              : pathname.startsWith(to);
 
   return (
     <div
