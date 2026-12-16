@@ -2,7 +2,7 @@ import {
   createFileRoute,
   type SearchSchemaInput,
 } from "@tanstack/react-router";
-import { plansSearchSchema } from "@/features/plans/model";
+import { plansSearchSchema } from "@/features/plans/search-schema";
 import { PlansPage } from "@/features/plans/plans-page";
 
 export const Route = createFileRoute("/plans")({

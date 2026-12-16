@@ -1,20 +1,31 @@
 import type { SearchSchemaInput } from "@tanstack/react-router";
 import { createFileRoute } from "@tanstack/react-router";
-import { z } from "zod";
 import { CheckoutPage } from "@/features/bookings/checkout-page";
-import { selectionSchema } from "@/lib/validation";
-const schema = z.union([
-  selectionSchema.extend({ packageId: z.string().min(1).max(80) }),
-  z.object({
-    cart: z.preprocess(
-      (value) => (value === true || value === "true" ? true : value),
-      z.literal(true),
-    ),
-  }),
-]);
+import { selectionSchema, type Selection } from "@/lib/validation";
+
+type CheckoutSearch = (Selection & { packageId: string }) | { cart: true };
+
+function parseCheckoutSearch(
+  input: SearchSchemaInput & Record<string, unknown>,
+): CheckoutSearch {
+  if (
+    typeof input.packageId === "string" &&
+    input.packageId.length >= 1 &&
+    input.packageId.length <= 80
+  ) {
+    return {
+      ...selectionSchema.parse(input),
+      packageId: input.packageId,
+    };
+  }
+  if (input.cart === true || input.cart === "true") {
+    return { cart: true };
+  }
+  throw new Error("Invalid checkout parameters.");
+}
+
 export const Route = createFileRoute("/_authenticated/checkout")({
-  validateSearch: (input: SearchSchemaInput & Record<string, unknown>) =>
-    schema.parse(input),
+  validateSearch: parseCheckoutSearch,
   component: Page,
 });
 function Page() {

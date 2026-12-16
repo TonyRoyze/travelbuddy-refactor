@@ -124,13 +124,19 @@ const server = createServer(
       }
       if (req.method === "GET" && req.url === "/payments-api/exchange-rates") {
         try {
-          send(200, await exchangeRates());
+          const rates = await exchangeRates();
+          res.setHeader(
+            "Cache-Control",
+            "public, max-age=300, stale-while-revalidate=3600",
+          );
+          send(200, rates);
         } catch {
           send(503, { error: "Exchange rates unavailable" });
         }
         return;
       }
       if (req.method === "GET" && req.url === "/payments-api/config") {
+        res.setHeader("Cache-Control", "public, max-age=300");
         send(200, {
           configured,
           mode,

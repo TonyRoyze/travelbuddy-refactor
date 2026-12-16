@@ -40,7 +40,9 @@ export function PaymentPage({
       (await rpc("payment_order", {
         order_id: orderId,
       })) as unknown as PaymentOrder,
-    refetchInterval: 5000,
+    refetchInterval: (query) =>
+      query.state.data && query.state.data.status !== "pending" ? false : 5000,
+    refetchIntervalInBackground: false,
   });
   const config = useQuery({
     queryKey: ["payment-config"],
@@ -52,6 +54,7 @@ export function PaymentPage({
         );
       return response.json() as Promise<{ configured: boolean; mode: string }>;
     },
+    staleTime: 5 * 60_000,
     retry: false,
   });
   const start = useMutation({

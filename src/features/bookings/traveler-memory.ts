@@ -1,4 +1,3 @@
-import { z } from "zod";
 import type { Guests } from "@/features/catalog/guest-selector";
 
 export const DEFAULT_GUESTS: Guests = {
@@ -8,22 +7,37 @@ export const DEFAULT_GUESTS: Guests = {
   pets: 0,
 };
 
-const guestCount = z.number().int().min(0).max(12);
-
-const guestsSchema = z
-  .object({
-    adults: guestCount,
-    children: guestCount,
-    infants: guestCount,
-    pets: guestCount,
-  })
-  .refine(
-    (value) => {
-      const total = value.adults + value.children + value.infants;
-      return total >= 1 && total <= 12;
-    },
-    { message: "Total travelers must be between 1 and 12." },
+function isGuestCount(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= 0 &&
+    value <= 12
   );
+}
+
+function parseGuests(value: unknown): Guests | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return null;
+  }
+  const obj = value as Record<string, unknown>;
+  if (
+    !isGuestCount(obj.adults) ||
+    !isGuestCount(obj.children) ||
+    !isGuestCount(obj.infants) ||
+    !isGuestCount(obj.pets)
+  ) {
+    return null;
+  }
+  const total = obj.adults + obj.children + obj.infants;
+  if (total < 1 || total > 12) return null;
+  return {
+    adults: obj.adults,
+    children: obj.children,
+    infants: obj.infants,
+    pets: obj.pets,
+  };
+}
 
 export const travelerStorageKey = (userId?: string) =>
   `travelbuddy:travelers:${userId ?? "guest"}`;
@@ -64,7 +78,7 @@ export function readRememberedGuests(
         storage.getItem(travelerStorageKey()))
       : storage.getItem(travelerStorageKey());
     if (!raw) return null;
-    return guestsSchema.parse(JSON.parse(raw));
+    return parseGuests(JSON.parse(raw));
   } catch {
     return null;
   }
@@ -76,10 +90,10 @@ export function writeRememberedGuests(
   userId?: string,
 ): void {
   if (!storage) return;
-  const parsed = guestsSchema.safeParse(guests);
-  if (!parsed.success) return;
+  const parsed = parseGuests(guests);
+  if (!parsed) return;
   try {
-    storage.setItem(travelerStorageKey(userId), JSON.stringify(parsed.data));
+    storage.setItem(travelerStorageKey(userId), JSON.stringify(parsed));
   } catch {
     // Ignore storage unavailability or quota failures.
   }

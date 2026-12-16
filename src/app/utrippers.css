@@ -136,8 +136,6 @@
     no-repeat;
 }
 .utrippers-hero-night {
-  background: url("/brand/illustrated-travel-hero-night.webp") center / cover
-    no-repeat;
   opacity: 0;
   transition: opacity 0.4s;
 }
@@ -474,7 +472,12 @@
 .utrippers-footer-meta p:last-child {
   margin-top: 24px;
 }
+.dark .utrippers-hero-art {
+  background-image: none;
+}
 .dark .utrippers-hero-night {
+  background: url("/brand/illustrated-travel-hero-night.webp") center / cover
+    no-repeat;
   opacity: 1;
 }
 .dark .utrippers-hero-shade {
@@ -542,6 +545,15 @@
   }
   .utrippers-home .home-hero {
     min-height: 480px;
+  }
+  .utrippers-hero-art {
+    background-image: url("/brand/illustrated-travel-hero-mobile.webp");
+  }
+  .dark .utrippers-hero-art {
+    background-image: none;
+  }
+  .dark .utrippers-hero-night {
+    background-image: url("/brand/illustrated-travel-hero-night-mobile.webp");
   }
   .utrippers-home .utrippers-hero-content {
     padding: 60px 24px;

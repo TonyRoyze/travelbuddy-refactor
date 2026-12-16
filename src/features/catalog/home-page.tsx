@@ -1,4 +1,12 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -14,12 +22,11 @@ import {
 } from "lucide-react";
 import { catalogQuery } from "@/lib/queries";
 import { rpc } from "@/lib/supabase";
-import { searchSchema, today } from "@/lib/validation";
+import { searchSchema } from "@/lib/validation";
 import { useLiveNowUpdates } from "@/lib/live-now";
 import { Loading, NoResults, Problem } from "@/components/custom-ui/feedback";
 import { ExperienceCard } from "./experience-card";
 import { Media } from "./media";
-import { addDays } from "./selection";
 import { destinations } from "./destinations";
 import { destinationSlug } from "./destination-links";
 import { MobileSearch } from "./mobile-search";
@@ -27,22 +34,12 @@ import { GuestSelector, type Guests } from "./guest-selector";
 import { guestsToTravelers } from "@/features/bookings/traveler-memory";
 import { useRememberedTravelers } from "@/features/bookings/use-remembered-travelers";
 import type { SearchSuggestion } from "./search-input";
-import { Calendar as DateCalendar } from "@/components/ui/calendar";
-import type { DateRange } from "react-day-picker";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTitle,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import {
-  Autocomplete,
-  AutocompleteContent,
-  AutocompleteInput,
-  AutocompleteInputGroup,
-  AutocompleteItem,
-  AutocompleteList,
-} from "@/components/ui/autocomplete";
+
+const loadHomeDatePopover = () =>
+  import("./home-date-popover").then((module) => ({
+    default: module.HomeDatePopover,
+  }));
+const HomeDatePopover = lazy(loadHomeDatePopover);
 
 const categories = [
   { label: "Tours", category: "Tours & sightseeing", icon: Landmark },
@@ -57,6 +54,8 @@ const categories = [
   },
 ];
 
+const defaultCatalogFilters = searchSchema.parse({});
+
 export function HomePage() {
   const navigate = useNavigate();
   const [searchError, setSearchError] = useState("");
@@ -65,11 +64,13 @@ export function HomePage() {
   const [selectedSuggestion, setSelectedSuggestion] =
     useState<SearchSuggestion>();
   const [destinationOpen, setDestinationOpen] = useState(false);
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const [debouncedDestination, setDebouncedDestination] = useState("");
   const [guestsOpen, setGuestsOpen] = useState(false);
   const [dateOpen, setDateOpen] = useState(false);
   const [endDate, setEndDate] = useState("");
   const dateAnchor = useRef<HTMLButtonElement>(null);
+  const destinationContainer = useRef<HTMLLabelElement>(null);
   const { guests: rememberedGuests, rememberGuests } = useRememberedTravelers();
   const [draftGuests, setDraftGuests] = useState<Guests | null>(null);
   const guests = draftGuests ?? rememberedGuests;
@@ -78,7 +79,7 @@ export function HomePage() {
     rememberGuests(next);
   };
   const travelers = guestsToTravelers(guests);
-  const query = useQuery(catalogQuery(searchSchema.parse({})));
+  const query = useQuery(catalogQuery(defaultCatalogFilters));
   useEffect(() => {
     const timer = window.setTimeout(
       () => setDebouncedDestination(destinationText.trim()),
@@ -86,6 +87,19 @@ export function HomePage() {
     );
     return () => window.clearTimeout(timer);
   }, [destinationText]);
+  useEffect(() => {
+    if (!destinationOpen) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (
+        destinationContainer.current &&
+        !destinationContainer.current.contains(event.target as Node)
+      ) {
+        setDestinationOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [destinationOpen]);
   const destinationMatches = useQuery({
     queryKey: ["search-suggestions", debouncedDestination],
     enabled: debouncedDestination.length >= 2,
@@ -114,6 +128,42 @@ export function HomePage() {
         ? (destinationMatches.data ?? [])
         : []
       : popularDestinations;
+
+  function chooseSuggestion(item: SearchSuggestion) {
+    setDestinationText(item.value);
+    setSelectedSuggestion(item);
+    setDestinationOpen(false);
+    setHighlightedIndex(-1);
+  }
+
+  function onDestinationKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (!destinationOpen) {
+      if (event.key === "ArrowDown") {
+        setDestinationOpen(true);
+        setHighlightedIndex(0);
+      }
+      return;
+    }
+    if (event.key === "Escape") {
+      setDestinationOpen(false);
+      setHighlightedIndex(-1);
+    } else if (event.key === "ArrowDown" && suggestionItems.length > 0) {
+      event.preventDefault();
+      setHighlightedIndex((i) => (i + 1) % suggestionItems.length);
+    } else if (event.key === "ArrowUp" && suggestionItems.length > 0) {
+      event.preventDefault();
+      setHighlightedIndex(
+        (i) => (i - 1 + suggestionItems.length) % suggestionItems.length,
+      );
+    } else if (
+      event.key === "Enter" &&
+      highlightedIndex >= 0 &&
+      highlightedIndex < suggestionItems.length
+    ) {
+      event.preventDefault();
+      chooseSuggestion(suggestionItems[highlightedIndex]);
+    }
+  }
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -218,48 +268,41 @@ export function HomePage() {
               onSubmit={search}
             >
               <label
-                className="home-search-place home-search-field text-left"
+                ref={destinationContainer}
+                className="home-search-place home-search-field relative text-left"
                 htmlFor="home-where"
               >
                 <span className="home-search-label text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
                   <MapPin className="size-3.5 text-primary" /> Where
                 </span>
-                <Autocomplete<SearchSuggestion>
-                  items={suggestionItems}
-                  filter={null}
-                  open={destinationOpen}
-                  onOpenChange={setDestinationOpen}
-                  value={destinationText}
-                  itemToStringValue={(item) => item.value}
-                  onValueChange={(next, details) => {
-                    setDestinationText(next);
-                    if (details.reason === "item-press") {
-                      setSelectedSuggestion(
-                        suggestionItems.find((item) => item.value === next),
-                      );
-                    } else {
+                <div className="home-destination-input">
+                  <input
+                    id="home-where"
+                    name="q"
+                    role="combobox"
+                    aria-expanded={destinationOpen}
+                    aria-controls="home-destination-listbox"
+                    aria-autocomplete="list"
+                    maxLength={120}
+                    autoComplete="off"
+                    placeholder="Search destinations"
+                    className="home-destination-input-control"
+                    value={destinationText}
+                    onFocus={() => setDestinationOpen(true)}
+                    onKeyDown={onDestinationKeyDown}
+                    onChange={(event) => {
+                      setDestinationText(event.target.value);
                       setSelectedSuggestion(undefined);
-                    }
-                  }}
-                >
-                  <AutocompleteInputGroup className="home-destination-input">
-                    <AutocompleteInput
-                      id="home-where"
-                      name="q"
-                      maxLength={120}
-                      autoComplete="off"
-                      placeholder="Search destinations"
-                      className="home-destination-input-control"
-                      onFocus={() => setDestinationOpen(true)}
-                    />
-                  </AutocompleteInputGroup>
-                  <AutocompleteContent
-                    className="home-destination-popover"
-                    collisionAvoidance={{
-                      side: "none",
-                      align: "shift",
-                      fallbackAxisSide: "none",
+                      setDestinationOpen(true);
+                      setHighlightedIndex(-1);
                     }}
+                  />
+                </div>
+                {destinationOpen && (
+                  <div
+                    className="home-destination-popover absolute top-[calc(100%+12px)] left-0 z-50"
+                    role="region"
+                    aria-label="Destination suggestions"
                   >
                     <div className="home-destination-popover-heading">
                       {destinationText.trim().length >= 2
@@ -267,8 +310,12 @@ export function HomePage() {
                         : "Suggested destinations"}
                     </div>
                     {suggestionItems.length ? (
-                      <AutocompleteList className="home-destination-list">
-                        {(item: SearchSuggestion) => {
+                      <div
+                        id="home-destination-listbox"
+                        role="listbox"
+                        className="home-destination-list"
+                      >
+                        {suggestionItems.map((item, index) => {
                           const Icon =
                             item.kind === "country"
                               ? Building2
@@ -291,10 +338,18 @@ export function HomePage() {
                                   ? "Browse this experience category"
                                   : "View this experience";
                           return (
-                            <AutocompleteItem
+                            <button
+                              type="button"
+                              role="option"
+                              aria-selected={highlightedIndex === index}
+                              data-highlighted={
+                                highlightedIndex === index ? "" : undefined
+                              }
                               key={`${item.kind}:${item.value}`}
-                              value={item}
                               className="home-destination-option"
+                              onMouseEnter={() => setHighlightedIndex(index)}
+                              onMouseDown={(event) => event.preventDefault()}
+                              onClick={() => chooseSuggestion(item)}
                             >
                               <span
                                 className="home-destination-icon"
@@ -306,10 +361,10 @@ export function HomePage() {
                                 <strong>{item.value}</strong>
                                 <small>{description}</small>
                               </span>
-                            </AutocompleteItem>
+                            </button>
                           );
-                        }}
-                      </AutocompleteList>
+                        })}
+                      </div>
                     ) : (
                       <p className="home-destination-empty">
                         {destinationMatches.isPending
@@ -317,96 +372,45 @@ export function HomePage() {
                           : "No matches yet. Keep typing or search this place."}
                       </p>
                     )}
-                  </AutocompleteContent>
-                </Autocomplete>
+                  </div>
+                )}
               </label>
 
-              <Popover
-                open={dateOpen}
-                onOpenChange={(nextOpen) => {
-                  if (nextOpen) {
-                    setDateOpen(true);
-                    return;
-                  }
-                  if (date && !endDate) return;
-                  setDateOpen(false);
-                }}
+              <button
+                ref={dateAnchor}
+                type="button"
+                className="home-date-trigger"
+                aria-expanded={dateOpen}
+                aria-haspopup="dialog"
+                aria-label={`When: ${date ? `${date}${endDate ? ` to ${endDate}` : ""}` : "Choose dates"}`}
+                onPointerEnter={() => void loadHomeDatePopover()}
+                onFocus={() => void loadHomeDatePopover()}
+                onClick={() => setDateOpen((open) => !open)}
               >
-                <PopoverTrigger
-                  ref={dateAnchor}
-                  type="button"
-                  className="home-date-trigger"
-                  aria-label={`When: ${date ? `${date}${endDate ? ` to ${endDate}` : ""}` : "Choose dates"}`}
-                >
-                  <span className="home-search-label">
-                    <CalendarIcon aria-hidden="true" /> When
-                  </span>
-                  <span className="home-date-value">
-                    {date
-                      ? `${new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(new Date(`${date}T12:00:00`))}${endDate ? ` – ${new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" }).format(new Date(`${endDate}T12:00:00`))}` : " · Choose end date"}`
-                      : "Add dates"}
-                  </span>
-                </PopoverTrigger>
-                <PopoverContent
-                  anchor={dateAnchor}
-                  align="center"
-                  sideOffset={12}
-                  collisionAvoidance={{
-                    side: "none",
-                    align: "shift",
-                    fallbackAxisSide: "none",
-                  }}
-                  className="home-date-popover"
-                >
-                  <div className="home-date-popover-heading">
-                    <PopoverTitle className="home-guest-popover-title">
-                      When are you going?
-                    </PopoverTitle>
-                    <p>
-                      {date && !endDate
-                        ? "Choose your end date"
-                        : "Select your start date, then end date"}
-                    </p>
-                  </div>
-                  <DateCalendar
-                    mode="range"
-                    min={1}
-                    selected={
-                      date
-                        ? {
-                            from: new Date(`${date}T12:00:00`),
-                            ...(endDate
-                              ? { to: new Date(`${endDate}T12:00:00`) }
-                              : {}),
-                          }
-                        : undefined
-                    }
-                    onSelect={(range: DateRange | undefined) => {
-                      const toIso = (value: Date) => {
-                        const year = value.getFullYear();
-                        const month = String(value.getMonth() + 1).padStart(
-                          2,
-                          "0",
-                        );
-                        const day = String(value.getDate()).padStart(2, "0");
-                        return `${year}-${month}-${day}`;
-                      };
-                      if (!range?.from) {
-                        setDate("");
-                        setEndDate("");
-                        return;
-                      }
-                      setDate(toIso(range.from));
-                      setEndDate(range.to ? toIso(range.to) : "");
-                      if (range.to) setDateOpen(false);
-                    }}
-                    disabled={{
-                      before: new Date(`${today()}T00:00:00`),
-                      after: new Date(`${addDays(today(), 180)}T23:59:59`),
+                <span className="home-search-label">
+                  <CalendarIcon aria-hidden="true" /> When
+                </span>
+                <span className="home-date-value">
+                  {date
+                    ? `${new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(new Date(`${date}T12:00:00`))}${endDate ? ` – ${new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" }).format(new Date(`${endDate}T12:00:00`))}` : " · Choose end date"}`
+                    : "Add dates"}
+                </span>
+              </button>
+              {dateOpen && (
+                <Suspense fallback={null}>
+                  <HomeDatePopover
+                    anchor={dateAnchor}
+                    open={dateOpen}
+                    onOpenChange={setDateOpen}
+                    date={date}
+                    endDate={endDate}
+                    onSelectRange={(start, end) => {
+                      setDate(start);
+                      setEndDate(end);
                     }}
                   />
-                </PopoverContent>
-              </Popover>
+                </Suspense>
+              )}
 
               <GuestSelector
                 value={guests}

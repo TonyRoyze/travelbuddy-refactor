@@ -102,8 +102,9 @@ export function ExperiencePage({
         })) as unknown as Availability;
       return result;
     },
-    staleTime: 0,
-    refetchInterval: 15000,
+    staleTime: 10_000,
+    refetchInterval: 20_000,
+    refetchIntervalInBackground: false,
   });
   if (detail.isPending) return <Loading />;
   if (detail.error) return <Problem error={detail.error} />;

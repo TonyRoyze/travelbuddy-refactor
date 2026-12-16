@@ -1,16 +1,11 @@
 import { z } from "zod";
+export {
+  plansSearchSchema,
+  type PlanStatus,
+  type PlansSearchFilters,
+} from "./search-schema";
 
 const planStatus = z.enum(["open", "fulfilled", "closed"]);
-export type PlanStatus = z.infer<typeof planStatus>;
-
-export const plansSearchSchema = z.object({
-  q: z.string().trim().max(120).catch(""),
-  destination: z.string().trim().max(120).catch(""),
-  status: planStatus.or(z.literal("all")).catch("open"),
-  mineOnly: z.union([z.boolean(), z.stringbool()]).catch(false),
-  page: z.coerce.number().int().min(1).max(1000).catch(1),
-});
-export type PlansSearchFilters = z.infer<typeof plansSearchSchema>;
 
 const tripDate = z.iso.date().refine((date) => !date.startsWith("0000"));
 const travelerCount = z.number().int().min(1).max(12);

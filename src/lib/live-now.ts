@@ -7,15 +7,20 @@ const topic = "provider-live-now";
 export function useLiveNowUpdates() {
   const client = useQueryClient();
   useEffect(() => {
-    const channel = supabase
-      .channel(topic)
-      .on("broadcast", { event: "changed" }, () => {
-        void client.invalidateQueries({ queryKey: ["catalog"] });
-        void client.invalidateQueries({ queryKey: ["package"] });
-      })
-      .subscribe();
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    // Defer the WebSocket handshake slightly so initial RPC & image requests get full bandwidth.
+    const timer = window.setTimeout(() => {
+      channel = supabase
+        .channel(topic)
+        .on("broadcast", { event: "changed" }, () => {
+          void client.invalidateQueries({ queryKey: ["catalog"] });
+          void client.invalidateQueries({ queryKey: ["package"] });
+        })
+        .subscribe();
+    }, 1000);
     return () => {
-      void supabase.removeChannel(channel);
+      window.clearTimeout(timer);
+      if (channel) void supabase.removeChannel(channel);
     };
   }, [client]);
 }

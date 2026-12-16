@@ -1,33 +1,63 @@
-import { z } from "zod";
-import { date } from "@/lib/validation";
+import { isIsoDate, isTime, isUuid } from "@/lib/validation";
 import type { Experience, Availability } from "@/features/catalog/types";
 
-const cartItemSchema = z.object({
-  id: z.uuid(),
-  experienceId: z.string().min(1).max(80),
-  option: z.number().int().min(0).max(7),
-  date,
-  time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
-  travelers: z.number().int().min(1).max(12),
-});
-export type CartItem = z.infer<typeof cartItemSchema>;
+export type CartItem = {
+  id: string;
+  experienceId: string;
+  option: number;
+  date: string;
+  time: string;
+  travelers: number;
+};
+
+function parseCartItem(input: unknown): CartItem {
+  if (typeof input !== "object" || input === null || Array.isArray(input)) {
+    throw new Error("Invalid cart item.");
+  }
+  const obj = input as Record<string, unknown>;
+  if (
+    !isUuid(obj.id) ||
+    typeof obj.experienceId !== "string" ||
+    obj.experienceId.length < 1 ||
+    obj.experienceId.length > 80 ||
+    typeof obj.option !== "number" ||
+    !Number.isInteger(obj.option) ||
+    obj.option < 0 ||
+    obj.option > 7 ||
+    !isIsoDate(obj.date) ||
+    !isTime(obj.time) ||
+    typeof obj.travelers !== "number" ||
+    !Number.isInteger(obj.travelers) ||
+    obj.travelers < 1 ||
+    obj.travelers > 12
+  ) {
+    throw new Error("Invalid cart item.");
+  }
+  return {
+    id: obj.id,
+    experienceId: obj.experienceId,
+    option: obj.option,
+    date: obj.date,
+    time: obj.time,
+    travelers: obj.travelers,
+  };
+}
+
 export type ReviewedItem = CartItem & { experience: Experience };
-const cartSchema = z
-  .array(cartItemSchema)
-  .max(20)
-  .refine(
-    (items) => new Set(items.map((item) => item.id)).size === items.length,
-  );
 export const cartStorageKey = (userId: string) => `travelbuddy:cart:${userId}`;
 export function readCart(raw: string | null): CartItem[] {
   try {
-    return cartSchema.parse(JSON.parse(raw ?? "[]"));
+    const parsed: unknown = JSON.parse(raw ?? "[]");
+    if (!Array.isArray(parsed) || parsed.length > 20) return [];
+    const items = parsed.map(parseCartItem);
+    if (new Set(items.map((item) => item.id)).size !== items.length) return [];
+    return items;
   } catch {
     return [];
   }
 }
 export function putCartItem(items: CartItem[], item: CartItem) {
-  const parsed = cartItemSchema.parse(item);
+  const parsed = parseCartItem(item);
   const exists = items.some((value) => value.id === parsed.id);
   if (!exists && items.length >= 20)
     throw new Error("You can book up to 20 experiences at a time.");

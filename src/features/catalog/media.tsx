@@ -1,12 +1,43 @@
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "cn";
-export function useMediaUrl(id?: string) {
+import { cn } from "@/lib/utils";
+
+const observerCallbacks = new WeakMap<Element, () => void>();
+let sharedObserver: IntersectionObserver | null = null;
+
+function observeVisible(element: Element, onVisible: () => void) {
+  if (typeof IntersectionObserver === "undefined") {
+    onVisible();
+    return () => {};
+  }
+  if (!sharedObserver) {
+    sharedObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const callback = observerCallbacks.get(entry.target);
+          sharedObserver?.unobserve(entry.target);
+          observerCallbacks.delete(entry.target);
+          callback?.();
+        }
+      },
+      { rootMargin: "300px 0px" },
+    );
+  }
+  observerCallbacks.set(element, onVisible);
+  sharedObserver.observe(element);
+  return () => {
+    sharedObserver?.unobserve(element);
+    observerCallbacks.delete(element);
+  };
+}
+
+export function useMediaUrl(id?: string, enabled = true) {
   return useQuery({
     queryKey: ["media", id],
-    enabled: !!id,
+    enabled: !!id && enabled,
     queryFn: async () => {
       const { data, error } = await supabase.functions.invoke("media-url", {
         body: { id },
@@ -14,22 +45,39 @@ export function useMediaUrl(id?: string) {
       if (error) throw error;
       return data.url as string;
     },
-    staleTime: 240000,
-    refetchInterval: 240000,
+    staleTime: 240_000,
+    gcTime: 10 * 60_000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
     retry: 1,
   });
 }
+
 export function Media({
   src,
   alt,
   className,
+  priority = false,
 }: {
   src: string;
   alt: string;
   className?: string;
+  priority?: boolean;
 }) {
   const id = /^\/api\/media\/([0-9a-f-]{36})$/.exec(src)?.[1];
-  const signed = useMediaUrl(id);
+  const containerRef = useRef<HTMLSpanElement>(null);
+  const [inView, setInView] = useState(priority || !id);
+  const retriedIdRef = useRef<string | undefined>(undefined);
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (inView || !id) return;
+    const node = containerRef.current;
+    if (!node) return;
+    return observeVisible(node, () => setInView(true));
+  }, [id, inView]);
+
+  const signed = useMediaUrl(id, inView);
   const resolved = id ? signed.data : src;
   const [failedSource, setFailedSource] = useState<string>();
   const [loadedSource, setLoadedSource] = useState<string>();
@@ -37,7 +85,7 @@ export function Media({
     resolved && (failedSource === resolved ? "/brand/app-icon.svg" : resolved);
   const loaded = !!imageSource && loadedSource === imageSource;
   return (
-    <span className={cn("relative block", className)}>
+    <span ref={containerRef} className={cn("relative block", className)}>
       {!loaded && <Skeleton aria-hidden="true" className="absolute inset-0" />}
       {resolved && (
         <img
@@ -50,9 +98,16 @@ export function Media({
           }}
           alt={alt}
           className={className}
-          loading="lazy"
+          loading={priority ? "eager" : "lazy"}
+          decoding="async"
+          fetchPriority={priority ? "high" : undefined}
           onLoad={() => setLoadedSource(imageSource)}
           onError={() => {
+            if (id && retriedIdRef.current !== id) {
+              retriedIdRef.current = id;
+              void queryClient.invalidateQueries({ queryKey: ["media", id] });
+              return;
+            }
             if (failedSource !== resolved) setFailedSource(resolved);
             else setLoadedSource(imageSource);
           }}
@@ -61,6 +116,7 @@ export function Media({
     </span>
   );
 }
+
 export function VideoMedia({ id, title }: { id: string; title: string }) {
   const signed = useMediaUrl(id);
   if (signed.error)

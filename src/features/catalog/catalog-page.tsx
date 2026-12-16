@@ -32,6 +32,19 @@ export function CatalogPage({
   const [clearDraft, setClearDraft] = useState(false);
   const [filterReset, setFilterReset] = useState(0);
   const [mapOpen, setMapOpen] = useState(false);
+  const [desktopMap, setDesktopMap] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(min-width: 1024px)").matches
+      : true,
+  );
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 1024px)");
+    const onChange = () => setDesktopMap(media.matches);
+    onChange();
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+  const shouldMountMap = desktopMap || mapOpen;
   const [activeId, setActiveId] = useState<string>();
   const money = useMoney();
   const [filterError, setFilterError] = useState<unknown>();
@@ -376,21 +389,23 @@ export function CatalogPage({
           >
             Show list
           </Button>
-          <Suspense
-            fallback={
-              <div className="catalog-map-loading">
-                <Loading />
-              </div>
-            }
-          >
-            <MeetingMap
-              points={points}
-              selected={active}
-              onSelect={selectFromMap}
-              markerStyle="price"
-              className="catalog-results-map"
-            />
-          </Suspense>
+          {shouldMountMap && (
+            <Suspense
+              fallback={
+                <div className="catalog-map-loading">
+                  <Loading />
+                </div>
+              }
+            >
+              <MeetingMap
+                points={points}
+                selected={active}
+                onSelect={selectFromMap}
+                markerStyle="price"
+                className="catalog-results-map"
+              />
+            </Suspense>
+          )}
           {!query.isPending &&
             !query.error &&
             points.length < packages.length && (

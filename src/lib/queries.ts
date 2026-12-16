@@ -8,7 +8,7 @@ export const accountQuery = () =>
   queryOptions({
     queryKey: ["account"],
     queryFn: async () => (await rpc("account", {})) as unknown as Account,
-    staleTime: 30_000,
+    staleTime: 60_000,
     retry: false,
   });
 export const catalogQuery = (filters: SearchFilters & { country?: string }) =>
@@ -18,8 +18,9 @@ export const catalogQuery = (filters: SearchFilters & { country?: string }) =>
       (await rpc("catalog", {
         filters,
       })) as unknown as Catalog,
-    staleTime: filters.live ? 0 : 30_000,
-    refetchInterval: filters.live ? 15_000 : filters.date ? 30_000 : false,
+    staleTime: filters.live ? 10_000 : 60_000,
+    refetchInterval: filters.live ? 15_000 : filters.date ? 60_000 : false,
+    refetchIntervalInBackground: false,
   });
 export const packageQuery = (id: string) =>
   queryOptions({
@@ -28,9 +29,11 @@ export const packageQuery = (id: string) =>
       (await rpc("package_detail", {
         package_id: id,
       })) as unknown as Experience,
+    staleTime: 60_000,
   });
 export const bookingsQuery = () =>
   queryOptions({
     queryKey: ["bookings"],
     queryFn: async () => (await rpc("bookings", {})) as unknown as Booking[],
+    staleTime: 30_000,
   });

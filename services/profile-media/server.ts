@@ -251,13 +251,20 @@ const server = createServer(
               "The photo contents do not match its file type.",
             );
           const output = join(dir, "converted.webp");
+          const maxDimension = packageUpload ? 1600 : 800;
           try {
             await sharp(path, {
               limitInputPixels: 4096 * 4096,
               failOn: "warning",
             })
               .rotate()
-              .webp({ quality: 82, effort: 4 })
+              .resize({
+                width: maxDimension,
+                height: maxDimension,
+                fit: "inside",
+                withoutEnlargement: true,
+              })
+              .webp({ quality: 80, effort: 5 })
               .timeout({ seconds: 20 })
               .toFile(output);
           } catch {
@@ -294,7 +301,11 @@ const server = createServer(
       storagePath = `${a.id}/${id}.${extensions[savedMime]}`;
       const uploaded = await storage.storage
         .from("buddy-media")
-        .upload(storagePath, bytes, { contentType: savedMime, upsert: false });
+        .upload(storagePath, bytes, {
+          contentType: savedMime,
+          cacheControl: "31536000",
+          upsert: false,
+        });
       if (uploaded.error) {
         console.error("Profile storage upload failed:", {
           message: uploaded.error.message,

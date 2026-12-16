@@ -11,7 +11,7 @@
     "verification:serve": "tsx services/verification/server.ts",
     "verification:worker": "tsx services/verification/worker.ts",
     "admin:grant": "node scripts/grant-admin.mjs",
-    "build": "tsc -b && vite build && tsx scripts/build-destination-pages.ts",
+    "build": "tsc -b && vite build && tsx scripts/build-destination-pages.ts && node scripts/compress-dist.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "ios:sync": "pnpm build && cap sync ios",
     "ios:open": "cap open ios",

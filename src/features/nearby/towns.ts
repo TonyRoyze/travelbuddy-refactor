@@ -1,4 +1,4 @@
-import locations from "@/data/sri-lanka/locations.json";
+import locations from "@/data/sri-lanka/town-names.json";
 
 // Curated destinations also retain familiar tourist areas absent from the dump.
 export const sriLankanTowns = [
@@ -40,9 +40,9 @@ export function discoveryTowns(published: string[] = []) {
   const towns = new Map<string, string>(
     [
       ...sriLankanTowns,
-      ...locations.cities.map((city) => city.name),
-      ...locations.districts.map((district) => district.name),
-      ...locations.provinces.map((province) => `${province.name} Province`),
+      ...locations.cities,
+      ...locations.districts,
+      ...locations.provinces.map((province) => `${province} Province`),
     ].map((town) => [town.toLowerCase(), town]),
   );
   for (const value of published) {

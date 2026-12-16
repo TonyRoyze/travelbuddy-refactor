@@ -1,18 +1,49 @@
-import { z } from "zod";
+export type PeopleRoleFilter = "everyone" | "buddies" | "travelers";
 
-const peopleRoleFilters = ["everyone", "buddies", "travelers"] as const;
-export type PeopleRoleFilter = (typeof peopleRoleFilters)[number];
+export type PeopleSearchFilters = {
+  role: PeopleRoleFilter;
+  q: string;
+  location: string;
+  language: string;
+  page: number;
+  view: "list" | "map";
+};
 
-export const peopleSearchSchema = z.object({
-  role: z.enum(peopleRoleFilters).catch("everyone"),
-  q: z.string().trim().max(120).catch(""),
-  location: z.string().trim().max(120).catch(""),
-  language: z.string().trim().max(60).catch(""),
-  page: z.coerce.number().int().min(1).max(1000).catch(1),
-  view: z.enum(["list", "map"]).catch("list"),
-});
+function parsePeopleSearch(input: unknown): PeopleSearchFilters {
+  const obj =
+    typeof input === "object" && input !== null
+      ? (input as Record<string, unknown>)
+      : {};
+  const role: PeopleRoleFilter =
+    obj.role === "buddies" || obj.role === "travelers" ? obj.role : "everyone";
+  const trimMax = (v: unknown, max: number) => {
+    if (typeof v !== "string") return "";
+    const trimmed = v.trim();
+    return trimmed.length <= max ? trimmed : "";
+  };
+  const rawPage =
+    obj.page === undefined || obj.page === null || obj.page === ""
+      ? NaN
+      : Number(obj.page);
+  const page =
+    Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 1000 ? rawPage : 1;
+  const view = obj.view === "map" ? "map" : "list";
+  return {
+    role,
+    q: trimMax(obj.q, 120),
+    location: trimMax(obj.location, 120),
+    language: trimMax(obj.language, 60),
+    page,
+    view,
+  };
+}
 
-export type PeopleSearchFilters = z.infer<typeof peopleSearchSchema>;
+export const peopleSearchSchema = {
+  parse: parsePeopleSearch,
+  safeParse(input: unknown) {
+    return { success: true as const, data: parsePeopleSearch(input) };
+  },
+};
 
 export interface PersonSummary {
   id: string;

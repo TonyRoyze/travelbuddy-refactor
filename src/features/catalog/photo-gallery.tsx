@@ -52,6 +52,7 @@ export function PhotoGallery({
               src={src}
               alt={`${title} photo ${i + 1}`}
               className="size-full object-cover"
+              priority={i === 0}
             />
             {i === 0 && (
               <span className="absolute bottom-4 right-4 flex items-center gap-2 rounded-full bg-card px-4 py-2 text-xs font-semibold text-foreground shadow-sm">
@@ -85,6 +86,7 @@ export function PhotoGallery({
             src={photos[index]}
             alt={`${title} photo ${index + 1}`}
             className="max-h-[65dvh] w-full rounded-lg object-contain"
+            priority
           />
           <div className="flex items-center justify-center gap-5">
             <Button

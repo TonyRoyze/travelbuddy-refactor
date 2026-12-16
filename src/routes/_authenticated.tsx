@@ -10,10 +10,13 @@ export const Route = createFileRoute("/_authenticated")({
       if (["/cart", "/bookings"].includes(location.pathname.replace(/\/$/, ""))) return;
       throw redirect({ to: "/login", search: { returnTo: location.href } });
     }
-    const account = await context.queryClient.fetchQuery({
-      ...accountQuery(),
-      staleTime: 0,
-    });
+    let account = await context.queryClient.ensureQueryData(accountQuery());
+    if (account.onboarding === "pending") {
+      account = await context.queryClient.fetchQuery({
+        ...accountQuery(),
+        staleTime: 0,
+      });
+    }
     if (
       account.onboarding === "pending" &&
       location.pathname !== "/register/complete" &&
