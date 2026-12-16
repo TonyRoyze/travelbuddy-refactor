@@ -118,7 +118,7 @@ export function PaymentPage({
           .reduce((sum, b) => sum + b.total, 0)
       : 0;
   return (
-    <section className="mx-auto flex max-w-3xl flex-col gap-8">
+    <section className="flex flex-col gap-8">
       <h1>
         {allCancelled
           ? "Reservations cancelled"

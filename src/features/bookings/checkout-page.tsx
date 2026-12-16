@@ -252,7 +252,7 @@ function CheckoutContent({
     (item) => item.experience.options[item.option],
   );
   return (
-    <section className="mx-auto flex max-w-5xl flex-col gap-6">
+    <section className="flex flex-col gap-6">
       <div>
         <h1>{review ? "Review & Confirm Booking" : "Traveler Information"}</h1>
         <p className="mt-3 text-muted-foreground">

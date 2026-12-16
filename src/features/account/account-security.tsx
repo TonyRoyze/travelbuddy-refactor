@@ -9,7 +9,7 @@ export function AccountSecurityPage() {
   if (query.isPending) return <Loading />;
   if (query.error) return <Problem error={query.error} />;
   return (
-    <section className="mx-auto flex max-w-2xl flex-col gap-6 rounded-xl border bg-card p-6 md:p-10">
+    <section className="flex flex-col gap-6 rounded-xl border bg-card p-6 md:p-10">
       <Link to="/account">Your account</Link>
       <h1>Hello, {query.data.displayName}.</h1>
       <p>You’re signed in securely.</p>

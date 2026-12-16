@@ -192,7 +192,7 @@ function Editor({ saved }: { saved?: EditorPackage }) {
     }
   };
   return (
-    <section className="package-workspace mx-auto flex max-w-6xl flex-col gap-6">
+    <section className="package-workspace flex flex-col gap-6">
       <Link to="/account/packages" className="text-primary">
         My packages
       </Link>

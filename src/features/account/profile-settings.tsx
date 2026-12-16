@@ -44,7 +44,7 @@ function Settings({ account }: { account: Account }) {
     (role) => role === "provider" || role === "guide",
   );
   return (
-    <section className="profile-workspace mx-auto flex max-w-6xl flex-col gap-7">
+    <section className="profile-workspace flex flex-col gap-7">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link to="/account" className="text-primary">
           Back to your account

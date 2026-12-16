@@ -78,7 +78,7 @@ export function VerificationConsole() {
   );
 
   return (
-    <section className="mx-auto flex max-w-6xl flex-col gap-6">
+    <section className="flex flex-col gap-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1>Buddy verifications</h1>
         <Button

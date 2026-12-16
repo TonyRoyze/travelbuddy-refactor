@@ -253,7 +253,7 @@ export function AccountOverview({
     : accountItems;
 
   return (
-    <section className="account-workspace mx-auto flex max-w-6xl flex-col gap-8">
+    <section className="account-workspace flex flex-col gap-8">
       <div>
         <h1>Hello, {a.displayName.trim().split(/\s+/)[0]}.</h1>
         <p className="mt-3 text-muted-foreground">

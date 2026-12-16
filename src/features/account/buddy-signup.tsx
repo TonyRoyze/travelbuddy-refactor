@@ -161,7 +161,7 @@ export function BuddySignup({
     );
   }
   return (
-    <section className="mx-auto max-w-6xl">
+    <section>
       <Button
         variant="ghost"
         onClick={onBack}

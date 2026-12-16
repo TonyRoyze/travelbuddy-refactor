@@ -115,7 +115,7 @@ export function AccountPage({
     if (application.isPending) return <Loading />;
     if (application.isError && !details) {
       return (
-        <section className="mx-auto flex max-w-xl flex-col items-start gap-4">
+        <section className="flex flex-col items-start gap-4">
           <Problem error={application.error} />
           <Button onClick={checkStatus}>Retry</Button>
           <Button variant="ghost" onClick={closeSignup}>
@@ -218,7 +218,7 @@ export function AccountPage({
     return (
       <>
         {hasBanners && (
-          <div className="mx-auto mb-6 flex max-w-6xl flex-col gap-4">
+          <div className="mb-6 flex flex-col gap-4">
             {(underReview || needsReapplication) && (
               <Alert
                 variant={status === "rejected" ? "destructive" : "default"}
@@ -277,7 +277,7 @@ export function AccountPage({
   if (!details && application.isPending) return <Loading />;
   if (!details && application.error) {
     return (
-      <section className="mx-auto flex max-w-xl flex-col items-start gap-4">
+      <section className="flex flex-col items-start gap-4">
         <Problem error={application.error} />
         <Button variant="outline" onClick={checkStatus}>
           Retry
@@ -292,7 +292,7 @@ export function AccountPage({
     status === "approved"
   ) {
     return (
-      <section className="mx-auto flex max-w-xl flex-col items-start gap-4 rounded-xl border bg-card p-6">
+      <section className="flex flex-col items-start gap-4 rounded-xl border bg-card p-6">
         <h1 className="text-2xl font-semibold">
           {status === "approved"
             ? "Your buddy application was approved"
@@ -328,7 +328,7 @@ export function AccountPage({
     );
   }
   return (
-    <section className="mx-auto flex max-w-2xl flex-col gap-6 rounded-xl border bg-card p-6 md:p-10">
+    <section className="flex flex-col gap-6 rounded-xl border bg-card p-6 md:p-10">
       <h1>{onboarding ? "Make yourself at home" : "Your account"}</h1>
       <form className="flex flex-col gap-6" onSubmit={submit}>
         <p>Tell us your name and how you’d like to use TravelBuddy.</p>

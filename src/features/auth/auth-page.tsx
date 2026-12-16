@@ -297,7 +297,7 @@ export function AuthPage({
   }
 
   return (
-    <div className="mx-auto grid max-w-5xl overflow-hidden rounded-xl border bg-card md:min-h-[600px] md:grid-cols-2">
+    <div className="grid overflow-hidden rounded-xl border bg-card md:min-h-[600px] md:grid-cols-2">
       <div className="relative isolate hidden flex-col justify-end gap-5 overflow-hidden bg-hero px-10 py-12 text-hero-foreground md:flex">
         <img
           src="https://images.unsplash.com/photo-1711100358840-ce6fd71c31b3?auto=format&fit=crop&w=1000&q=85"

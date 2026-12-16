@@ -263,7 +263,7 @@ export function TripsPage() {
   if (trips.error) return <Problem error={trips.error} />;
   const active = trips.data.find((t) => t.id === selected) ?? trips.data[0];
   return (
-    <div className="mx-auto max-w-6xl">
+    <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1>Trip planner</h1>
         <Button onClick={() => setAction({ type: "create" })}>

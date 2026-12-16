@@ -10,7 +10,7 @@ type LoginFormProps = {
 
 export function LoginForm({ className, children, aside }: LoginFormProps) {
   return (
-    <div className={cn("mx-auto flex w-full max-w-[1440px] flex-col gap-6", className)}>
+    <div className={cn("flex w-full flex-col gap-6", className)}>
       <Card className="overflow-hidden rounded-[1.5rem] p-0 shadow-sm">
         <CardContent className="grid p-0 md:grid-cols-[1.2fr_1fr]">
           {aside}

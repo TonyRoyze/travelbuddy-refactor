@@ -48,7 +48,7 @@ export function BuddyProfilePage({ id }: { id: string }) {
   const p = query.data,
     d = p.profileDetails;
   return (
-    <section className="mx-auto flex max-w-6xl flex-col gap-9">
+    <section className="flex flex-col gap-9">
       {own.data?.id === id && (
         <div className="flex flex-wrap gap-4">
           <Link to="/account/packages" className="text-primary">

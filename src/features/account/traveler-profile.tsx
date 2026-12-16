@@ -65,7 +65,7 @@ export function TravelerProfilePage({ id }: { id: string }) {
   const interests = splitProfileTags(d.interests);
 
   return (
-    <section className="mx-auto flex max-w-5xl flex-col gap-8">
+    <section className="flex flex-col gap-8">
       {(own.data?.id === id || p.isBuddy) && (
         <div className="flex flex-wrap items-center gap-3">
           {own.data?.id === id && (

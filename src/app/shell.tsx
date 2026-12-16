@@ -147,7 +147,7 @@ export function Shell() {
       </a>
       {/* Primary Sticky Header */}
       <header className="site-header sticky top-0 z-40 w-full border-b border-border/80 bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur-md transition-colors">
-        <div className="utrippers-header-inner mx-auto flex h-16 max-w-[1340px] items-center justify-between gap-4 px-4 sm:px-6 md:h-20 lg:px-8">
+        <div className="utrippers-header-inner flex h-16 items-center justify-between gap-4 px-4 sm:px-6 md:h-20 lg:px-8">
           <Brand />
 
           {!focused && (
@@ -251,14 +251,13 @@ export function Shell() {
       <main
         id="main"
         className={cn(
-          "flex-1",
-          pathname !== "/" && "travel-inner",
+          "w-full min-w-0 flex-1",
+          pathname !== "/" && "travel-inner px-4 sm:px-6 lg:px-8",
           pathname === "/search"
-            ? "mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8"
+            ? "py-6"
             : pathname === "/login" || pathname === "/register"
-              ? "mx-auto w-full max-w-5xl px-4 py-8 sm:py-12"
-              : pathname !== "/" &&
-                "mx-auto w-full max-w-[1340px] px-4 py-6 sm:px-6 md:py-10 lg:px-8",
+              ? "py-8 sm:py-12"
+              : pathname !== "/" && "py-6 md:py-10",
         )}
       >
         <CurrencyNotice />

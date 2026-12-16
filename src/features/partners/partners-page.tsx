@@ -59,7 +59,7 @@ function Workspace() {
   if (query.error) return <Problem error={query.error} />;
   const summary = summarizePartners(query.data);
   return (
-    <section className="mx-auto flex max-w-6xl flex-col gap-6">
+    <section className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1>Suppliers &amp; partners</h1>
