@@ -13,13 +13,15 @@ Use Node 22.12 or newer and pnpm 11. From the repository root:
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm dev            # Vite :5173, plus configured upload :5174 and payment :5175 services
+pnpm dev            # Vite on 127.0.0.1:5173, plus configured upload :5174 and payment :5175 services
 pnpm typecheck
 pnpm lint
 pnpm test
 pnpm build
 pnpm db:types       # regenerate Supabase API types
 ```
+
+The Vite dev server binds to localhost by default. To test from a phone or another LAN device, explicitly opt in with `TRAVELBUDDY_DEV_HOST=0.0.0.0 pnpm dev`; only do this on a trusted network, and turn it off when finished.
 
 The root frontend reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from `.env.local`. Only browser-safe values belong there. Database administration credentials stay on the Supabase host or in a private operator environment.
 

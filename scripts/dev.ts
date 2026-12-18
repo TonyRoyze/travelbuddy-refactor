@@ -67,7 +67,7 @@ function startService(name: string, entry: string, envFiles: string[]) {
 
 // Launch Node directly so Windows does not need to execute pnpm's .cmd shim.
 const children = [
-  spawn(process.execPath, [viteCli, "--host", "0.0.0.0"], { stdio: "inherit" }),
+  spawn(process.execPath, [viteCli], { stdio: "inherit" }),
   startService("profile uploads", "services/profile-media/server.ts", [
     ".env.media.local",
   ]),
